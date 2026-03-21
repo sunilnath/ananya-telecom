@@ -1,14 +1,34 @@
 <?php
 // includes/header.php
-// Include the configuration file to access SITE_LINK
+
+// Config aur Database files include karte hain
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/db.php';
+
+// Database se settings load karte hain
+$settings = getSiteSettings($pdo);
+
+// Fallback values agar database se data na aaye
+$site_title = isset($settings['site_title']) ? $settings['site_title'] : 'Ananya Telecom';
+$meta_desc = isset($settings['meta_description']) ? $settings['meta_description'] : 'Best Mobile Store';
+$theme_color = isset($settings['theme_color']) ? $settings['theme_color'] : '#2563eb';
+$contact_phone = isset($settings['contact_phone']) ? $settings['contact_phone'] : '+91 77799 99458';
+$address = isset($settings['address']) ? $settings['address'] : 'Station Rd, Khusrupur, Bihar';
+
+// Format phone number for WhatsApp link (remove spaces and plus sign)
+$wa_number = preg_replace('/[^0-9]/', '', $contact_phone);
 ?>
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Ananya Telecom | Best Mobile Store in Khusrupur</title>
+    
+    <!-- Dynamic Title aur Meta Tags -->
+    <title><?= htmlspecialchars($site_title) ?></title>
+    <meta name="description" content="<?= htmlspecialchars($meta_desc) ?>">
+    <meta name="theme-color" content="<?= htmlspecialchars($theme_color) ?>">
+
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
@@ -152,6 +172,47 @@ require_once __DIR__ . '/config.php';
             left: 100%;
         }
 
+        /* Custom Dual Range Slider Styles */
+        .custom-range {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            pointer-events: none;
+        }
+        .custom-range:focus {
+            outline: none;
+        }
+        .custom-range::-webkit-slider-thumb {
+            pointer-events: auto;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 2px solid <?= htmlspecialchars($theme_color) ?>; /* Dynamic Color */
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+        .custom-range::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+        }
+        .custom-range::-moz-range-thumb {
+            pointer-events: auto;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 2px solid <?= htmlspecialchars($theme_color) ?>; /* Dynamic Color */
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+        .custom-range::-moz-range-thumb:active {
+            transform: scale(1.15);
+        }
+
         /* Mobile Accordion */
         .mobile-accordion-content {
             max-height: 0;
@@ -176,8 +237,8 @@ require_once __DIR__ . '/config.php';
 </head>
 <body class="bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white overflow-x-hidden">
 
-    <!-- WhatsApp Floating Button -->
-    <a href="https://wa.me/917779999458" target="_blank" class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[150] bg-emerald-500 text-white p-3.5 sm:p-4 rounded-full shadow-2xl shadow-emerald-500/40 hover:scale-110 active:scale-95 transition-all group">
+    <!-- WhatsApp Floating Button (Dynamic) -->
+    <a href="https://wa.me/<?= htmlspecialchars($wa_number) ?>" target="_blank" class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 z-[150] bg-emerald-500 text-white p-3.5 sm:p-4 rounded-full shadow-2xl shadow-emerald-500/40 hover:scale-110 active:scale-95 transition-all group">
         <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
         <span class="absolute right-full mr-4 bg-white text-slate-900 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all shadow-xl pointer-events-none translate-x-4 group-hover:translate-x-0 hidden sm:block">Message Us</span>
     </a>
@@ -215,16 +276,16 @@ require_once __DIR__ . '/config.php';
         </div>
     </div>
 
-    <!-- Top Info Bar -->
+    <!-- Top Info Bar (Dynamic) -->
     <div class="hidden sm:flex bg-slate-900 text-white text-[10px] md:text-[11px] py-2.5 px-6 md:px-10 justify-between items-center relative z-[60] font-bold tracking-widest uppercase border-b border-white/5">
         <div class="flex items-center gap-4 md:gap-8">
             <span class="flex items-center gap-2 text-blue-400">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 005.453 5.454l.774-1.549a1 1 0 011.06-.539l4.436.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"></path></svg>
-                +91 77799 99458
+                <?= htmlspecialchars($contact_phone) ?>
             </span>
             <span class="hidden md:flex items-center gap-2 opacity-70">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path></svg>
-                Station Rd, Khusrupur, Bihar
+                <?= htmlspecialchars($address) ?>
             </span>
         </div>
         <div class="flex items-center gap-4 md:gap-6">
