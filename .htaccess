@@ -1,0 +1,31 @@
+RewriteEngine On
+
+# Disable directory browsing for security
+Options -Indexes
+
+# ---------------------------------------------------------
+# Specific Route Mappings
+# ---------------------------------------------------------
+
+# Route /Categories to pages/Categories.php (Shows all categories)
+RewriteRule ^Categories/?$ pages/Categories.php [L,NC,QSA]
+
+# Route /Category/cat-name to pages/Categories.php with the cat parameter
+RewriteRule ^Category/([^/]+)/?$ pages/Categories.php?cat=$1 [L,NC,QSA]
+
+# Route /product/product-name to pages/single-product.php with the product parameter
+RewriteRule ^product/([^/]+)/?$ pages/single-product.php?product=$1 [L,NC,QSA]
+
+# Route /shop to pages/shop.php
+RewriteRule ^shop/?$ pages/shop.php [L,NC,QSA]
+
+# Route /gallery to pages/gallery.php
+RewriteRule ^gallery/?$ pages/gallery.php [L,NC,QSA]
+
+# ---------------------------------------------------------
+# Generic Route Mapping (The "etc" part)
+# ---------------------------------------------------------
+# If a user types /about, it will look for pages/about.php
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([^/]+)/?$ pages/$1.php [L,QSA]
