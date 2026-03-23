@@ -1,32 +1,30 @@
 <?php
 // index.php
+session_start();
+require_once 'includes/config.php';
+require_once 'includes/db.php';
+
 include 'includes/header.php';
 include 'includes/nav.php';
 
 /**
  * 1. Fetch General Home Settings (Hero text, testimonials, etc.)
- * These come from the 'home_settings' table created earlier.
  */
 try {
     $stmtHome = $pdo->query("SELECT * FROM home_settings WHERE id = 1");
-    $home_data = $stmtHome->fetch();
-} catch (PDOException $e) {
-    $home_data = [];
-}
+    $home_data = $stmtHome->fetch() ?: [];
+} catch (PDOException $e) { $home_data = []; }
 
 /**
  * 2. Fetch Brands for the Marquee
  */
 try {
     $stmtBrands = $pdo->query("SELECT name, hover_color FROM brands WHERE status = 'active' ORDER BY sort_order ASC");
-    $brands = $stmtBrands->fetchAll();
-} catch (PDOException $e) {
-    $brands = [];
-}
+    $brands = $stmtBrands->fetchAll() ?: [];
+} catch (PDOException $e) { $brands = []; }
 
 /**
- * 3. Fetch Featured Products (Advanced Join)
- * We pull products where is_featured = 1, their primary image, and category name.
+ * 3. Fetch Featured Products
  */
 try {
     $sqlProducts = "
@@ -42,166 +40,375 @@ try {
         LIMIT 8
     ";
     $stmtProds = $pdo->query($sqlProducts);
-    $featured_products = $stmtProds->fetchAll();
-} catch (PDOException $e) {
-    $featured_products = [];
-}
+    $featured_products = $stmtProds->fetchAll() ?: [];
+} catch (PDOException $e) { $featured_products = []; }
 
 /**
  * 4. Fetch Why Choose Us Features
  */
 try {
     $stmtFeatures = $pdo->query("SELECT * FROM home_features ORDER BY sort_order ASC");
-    $features = $stmtFeatures->fetchAll();
-} catch (PDOException $e) {
-    $features = [];
-}
+    $features = $stmtFeatures->fetchAll() ?: [];
+} catch (PDOException $e) { $features = []; }
+
+// Database values from site_settings (already in $settings via header.php)
+$display_address = $settings['address'] ?? 'Station Rd, Near Police Station, Khusrupur, Bihar 803202';
+$display_phone = $settings['contact_phone'] ?? '+91 77799 99458';
 ?>
 
-    <!-- Hero Section -->
-    <section id="home" class="hero-gradient relative pt-10 sm:pt-12 pb-20 sm:pb-24 md:py-36 lg:py-48 xl:py-56 overflow-hidden text-white">
-        <div class="absolute inset-0 overflow-hidden pointer-events-none">
-            <div class="absolute -top-[15%] -right-[5%] w-[400px] md:w-[800px] h-[400px] md:h-[800px] bg-blue-600/30 rounded-full blur-[100px] md:blur-[140px] animate-pulse"></div>
-            <div class="absolute -bottom-[15%] -left-[5%] w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-indigo-600/20 rounded-full blur-[100px] md:blur-[140px]"></div>
-        </div>
-        
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 relative z-10">
-            <div class="flex flex-col lg:flex-row items-center gap-12 sm:gap-20">
-                <div class="w-full lg:w-3/5 text-center lg:text-left space-y-8 sm:space-y-12 order-2 lg:order-1">
-                    <div class="inline-flex items-center gap-2 sm:gap-4 bg-white/5 border border-white/10 px-4 sm:px-6 py-2 sm:py-3 rounded-full text-blue-300 text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] sm:tracking-[0.3em] backdrop-blur-md">
-                        <span class="flex h-2.5 w-2.5 relative">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500"></span>
-                        </span>
-                        <?= htmlspecialchars($home_data['hero_badge'] ?? 'Welcome to Ananya Telecom') ?>
-                    </div>
-                    <h1 class="text-4xl sm:text-6xl md:text-8xl xl:text-9xl font-black tracking-tighter leading-[0.9] sm:leading-[0.85] lg:leading-[0.8]">
-                        <?= htmlspecialchars($home_data['hero_title_1'] ?? 'Latest') ?> <br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-300 to-emerald-400"><?= htmlspecialchars($home_data['hero_title_highlight'] ?? 'Mobiles.') ?></span>
-                    </h1>
-                    <p class="text-base sm:text-xl md:text-2xl text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium">
-                        <?= htmlspecialchars($home_data['hero_desc'] ?? 'Elevate your digital life with Khusrupur\'s most trusted mobile shop.') ?>
-                    </p>
-                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 sm:gap-6">
-                        <a href="<?= SITE_LINK ?>/shop" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white px-8 sm:px-14 py-4 sm:py-6 rounded-2xl sm:rounded-[2rem] font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] shadow-3xl shadow-blue-600/40 transition-all hover:-translate-y-2 active:scale-95 flex items-center justify-center gap-3 group btn-shine">
-                            Shop Inventory
-                            <svg class="w-5 h-5 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                        </a>
-                        <a href="<?= SITE_LINK ?>/contact" class="w-full sm:w-auto bg-white/5 hover:bg-white/10 backdrop-blur-2xl text-white border border-white/10 px-8 sm:px-14 py-4 sm:py-6 rounded-2xl sm:rounded-[2rem] font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] transition-all text-center active:scale-95">
-                            Our Location
-                        </a>
-                    </div>
+<style>
+    /* Premium Page Transitions */
+    .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+    .reveal.active { opacity: 1; transform: translateY(0); }
+
+    /* Custom Floating Background */
+    @keyframes float-blob {
+        0%, 100% { transform: translate(0, 0) scale(1); }
+        33% { transform: translate(30px, -50px) scale(1.1); }
+        66% { transform: translate(-20px, 20px) scale(0.9); }
+    }
+    .blob { animation: float-blob 15s infinite ease-in-out; }
+    
+    /* Product Card Hover */
+    .product-card { transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+    @media (min-width: 1024px) {
+        .product-card:hover { transform: translateY(-12px); box-shadow: 0 40px 80px -15px rgba(0,0,0,0.1); }
+    }
+    
+    /* Brand Marquee Speed Fix */
+    .marquee-container { animation: marquee 40s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* Hero Text Gradient */
+    .text-gradient { background: linear-gradient(to right, #60a5fa, #818cf8, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    /* Map Section Shadow Overlay */
+    .map-overlay { background: linear-gradient(to right, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0) 100%); }
+
+    /* Callback Loader Styles */
+    .loader-spin {
+        width: 18px; height: 18px;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .fade-out { opacity: 0; transform: translateY(-20px); transition: all 0.5s ease; }
+    .fade-in-up { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<!-- 🔥 HERO SECTION 🔥 -->
+<section id="home" class="relative min-h-[90vh] flex items-center pt-20 pb-20 overflow-hidden bg-slate-950 text-white">
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div class="blob absolute top-[-10%] right-[-5%] w-[400px] md:w-[800px] h-[400px] md:h-[800px] bg-blue-600/20 rounded-full blur-[100px] md:blur-[160px]"></div>
+        <div class="blob absolute bottom-[-10%] left-[-5%] w-[300px] md:w-[600px] h-[300px] md:h-[600px] bg-indigo-600/10 rounded-full blur-[100px] md:blur-[160px]" style="animation-delay: -5s;"></div>
+    </div>
+    
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 relative z-10 w-full">
+        <div class="flex flex-col lg:flex-row items-center gap-16 lg:gap-24">
+            <div class="w-full lg:w-3/5 text-center lg:text-left space-y-8 sm:space-y-10 reveal active">
+                <div class="inline-flex items-center gap-3 bg-white/5 border border-white/10 px-5 py-2 rounded-full text-blue-400 text-[10px] sm:text-xs font-black uppercase tracking-[0.3em] backdrop-blur-xl shadow-2xl">
+                    <span class="w-2 h-2 bg-blue-500 rounded-full animate-ping"></span>
+                    <?= htmlspecialchars($home_data['hero_badge'] ?? 'Official Tech Store') ?>
                 </div>
-                
-                <!-- Product Visual -->
-                <div class="w-full lg:w-2/5 flex justify-center lg:justify-end relative order-1 lg:order-2">
-                    <div class="relative w-full max-w-[280px] sm:max-w-[400px] xl:max-w-[450px]">
-                        <div class="animate-float relative z-10 p-2 sm:p-4">
-                            <div class="rounded-[2.5rem] sm:rounded-[3.5rem] overflow-hidden border-[8px] sm:border-[14px] border-slate-900/90 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)]">
-                                <img src="<?= htmlspecialchars($home_data['hero_image'] ?? 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&q=80&w=800') ?>" alt="Hero" class="w-full">
-                            </div>
+                <h1 class="text-5xl sm:text-7xl xl:text-9xl font-black tracking-tighter leading-[0.85] sm:leading-[0.8]">
+                    <?= htmlspecialchars($home_data['hero_title_1'] ?? 'Premium') ?> <br>
+                    <span class="text-gradient"><?= htmlspecialchars($home_data['hero_title_highlight'] ?? 'Ecosystem.') ?></span>
+                </h1>
+                <p class="text-lg sm:text-2xl text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-medium">
+                    <?= htmlspecialchars($home_data['hero_desc'] ?? 'Elevate your lifestyle with our curated collection of high-end smartphones and accessories.') ?>
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-5">
+                    <a href="<?= SITE_LINK ?>/shop" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest shadow-2xl shadow-blue-600/40 transition-all hover:-translate-y-1 active:scale-95 btn-shine text-center">Explore Store</a>
+                    <a href="<?= SITE_LINK ?>/contact" class="w-full sm:w-auto bg-white/5 hover:bg-white/10 backdrop-blur-2xl text-white border border-white/10 px-10 py-5 rounded-2xl font-black text-xs uppercase tracking-widest transition-all text-center">Locate Us</a>
+                </div>
+            </div>
+            <div class="w-full lg:w-2/5 flex justify-center reveal active" style="transition-delay: 200ms;">
+                <div class="relative w-full max-w-[320px] sm:max-w-[450px]">
+                    <div class="animate-float relative z-10">
+                        <div class="rounded-[3rem] sm:rounded-[4rem] overflow-hidden border-[10px] border-white/5 shadow-2xl backdrop-blur-3xl p-1">
+                            <img src="<?= htmlspecialchars($home_data['hero_image'] ?? 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&q=80&w=800') ?>" alt="Hero" class="w-full rounded-[2.5rem] sm:rounded-[3.5rem] object-cover aspect-[4/5]">
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- Brands Carousel (Dynamic) -->
-    <section id="brands" class="py-12 sm:py-20 bg-white border-b border-slate-100 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 mb-8 text-center">
-            <p class="text-[10px] sm:text-[11px] font-black text-slate-400 uppercase tracking-[0.5em]">Global Tech Partners</p>
+<!-- 🛸 BRANDS MARQUEE 🛸 -->
+<section class="py-16 sm:py-24 bg-white border-b border-slate-100 overflow-hidden reveal">
+    <div class="max-w-7xl mx-auto px-6 mb-12 text-center">
+        <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.6em]">Authorized Retailer</p>
+    </div>
+    <div class="relative flex overflow-x-hidden">
+        <div class="marquee-container flex items-center space-x-16 sm:space-x-32 whitespace-nowrap">
+            <?php 
+            $marquee_brands = array_merge($brands, $brands, $brands);
+            foreach($marquee_brands as $brand): ?>
+                <span class="text-4xl sm:text-7xl font-black text-slate-100 hover:<?= htmlspecialchars($brand['hover_color'] ?? 'text-blue-600') ?> transition-all cursor-default select-none uppercase tracking-tighter"><?= htmlspecialchars($brand['name']) ?></span>
+            <?php endforeach; ?>
         </div>
-        <div class="marquee-wrapper relative">
-            <div class="marquee-container space-x-12 sm:space-x-24 items-center">
-                <?php foreach(array_merge($brands, $brands) as $brand): ?>
-                <span class="text-3xl sm:text-6xl font-black text-slate-200 hover:<?= htmlspecialchars($brand['hover_color']) ?> transition-all cursor-pointer"><?= htmlspecialchars($brand['name']) ?></span>
-                <?php endforeach; ?>
+    </div>
+</section>
+
+<!-- 🛍️ FEATURED PRODUCTS 🛍️ -->
+<section id="shop" class="py-24 sm:py-40 bg-slate-50 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-6 sm:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-8 mb-16 sm:mb-24 reveal">
+            <div class="space-y-4 max-w-xl text-center md:text-left">
+                <h2 class="text-5xl sm:text-7xl font-black text-slate-900 tracking-tighter leading-none">New <br><span class="text-blue-600 italic">Arrivals.</span></h2>
+                <p class="text-slate-500 font-bold text-lg">Handpicked technology, verified for performance and style.</p>
             </div>
+            <a href="<?= SITE_LINK ?>/shop" class="group flex items-center gap-4 text-[10px] font-black uppercase tracking-[0.4em] text-blue-600 bg-white px-8 py-5 rounded-2xl shadow-xl hover:bg-blue-600 hover:text-white transition-all">
+                Full Inventory
+                <svg class="w-5 h-5 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+            </a>
         </div>
-    </section>
 
-    <!-- Dynamic Products Section -->
-    <section id="shop" class="py-20 sm:py-40 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8">
-            <div class="flex flex-col md:flex-row justify-between items-center md:items-end gap-10 mb-16 sm:mb-24 text-center md:text-left">
-                <div class="space-y-4 sm:space-y-6 max-w-2xl">
-                    <h2 class="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 tracking-tighter leading-none">Fresh <br><span class="text-blue-600">Stock.</span></h2>
-                    <p class="text-slate-500 font-bold text-base sm:text-lg leading-relaxed">Verified authorized inventory available in Khusrupur showroom today.</p>
-                </div>
-                <a href="<?= SITE_LINK ?>/shop" class="w-full sm:w-auto group flex items-center justify-center gap-4 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.3em] text-blue-600 bg-white px-8 sm:px-10 py-4 sm:py-5 rounded-2xl sm:rounded-[1.5rem] shadow-2xl border border-slate-100 hover:bg-blue-600 hover:text-white transition-all active:scale-95 btn-shine">
-                    Full Catalog
-                    <svg class="w-5 h-5 group-hover:translate-x-2 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                </a>
-            </div>
-
-            <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-8">
-                <?php foreach($featured_products as $product): ?>
-                <!-- Dynamic Product Card -->
-                <div class="bg-white p-4 sm:p-6 rounded-[2rem] sm:rounded-[2.5rem] border border-slate-100 card-hover group cursor-pointer relative overflow-hidden flex flex-col">
-                    <div class="relative aspect-[4/5] rounded-[1.5rem] sm:rounded-[2rem] overflow-hidden bg-slate-100 mb-4 sm:mb-6 shadow-inner">
-                        <img src="<?= htmlspecialchars($product['thumb_image'] ?? 'https://via.placeholder.com/400x500') ?>" alt="Product" class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-1000">
-                        <?php if(!empty($product['badge_text'])): ?>
-                        <div class="absolute top-3 left-3 sm:top-4 sm:left-4">
-                            <span class="<?= htmlspecialchars($product['badge_color']) ?> text-white text-[8px] sm:text-[9px] font-black px-3 py-1.5 rounded-xl uppercase tracking-widest shadow-xl"><?= htmlspecialchars($product['badge_text']) ?></span>
+        <!-- FIXED RESPONSIVE GRID: 1 column strictly on mobile -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-10">
+            <?php foreach($featured_products as $idx => $product): ?>
+                <div class="product-card bg-white p-5 sm:p-7 rounded-[2.5rem] border border-slate-100 flex flex-col reveal" style="transition-delay: <?= $idx * 100 ?>ms;">
+                    <a href="<?= SITE_LINK ?>/product/<?= $product['slug'] ?>" class="block">
+                        <div class="relative aspect-square rounded-[2rem] overflow-hidden bg-slate-50 mb-6 flex items-center justify-center p-6">
+                            <img src="<?= htmlspecialchars($product['thumb_image'] ?? 'https://via.placeholder.com/400x500') ?>" alt="Product" class="object-contain w-full h-full group-hover:scale-110 transition-all duration-1000 mix-blend-multiply">
+                            <?php if(!empty($product['badge_text'])): ?>
+                                <span class="absolute top-4 left-4 <?= htmlspecialchars($product['badge_color']) ?> text-white text-[8px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest"><?= htmlspecialchars($product['badge_text']) ?></span>
+                            <?php endif; ?>
                         </div>
-                        <?php endif; ?>
-                    </div>
-                    <div class="px-1 flex-1 flex flex-col">
-                        <div class="mb-2">
-                            <p class="text-[9px] text-blue-600 font-black uppercase tracking-widest mb-1"><?= htmlspecialchars($product['category_name']) ?></p>
-                            <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-tight truncate"><?= htmlspecialchars($product['name']) ?></h3>
-                        </div>
-                        <div class="flex items-center justify-between mt-auto pt-4 border-t border-slate-50">
-                            <div>
-                                <p class="text-xl sm:text-2xl font-black text-slate-900 tracking-tighter">
-                                    ₹<?= number_format($product['sale_price'] ? $product['sale_price'] : $product['regular_price']) ?>
-                                </p>
+                        <div class="px-1 mb-6">
+                            <p class="text-[9px] text-blue-600 font-black uppercase tracking-widest mb-2"><?= htmlspecialchars($product['category_name']) ?></p>
+                            <h3 class="text-lg sm:text-xl font-black text-slate-900 tracking-tight leading-tight line-clamp-1 mb-2"><?= htmlspecialchars($product['name']) ?></h3>
+                            <div class="flex items-center gap-2">
+                                <span class="text-lg sm:text-xl font-black text-slate-900">₹<?= number_format($product['sale_price'] ?: $product['regular_price']) ?></span>
                                 <?php if($product['sale_price']): ?>
-                                <p class="text-[10px] text-slate-400 line-through font-bold">₹<?= number_format($product['regular_price']) ?></p>
+                                    <span class="text-xs text-slate-300 line-through font-bold">₹<?= number_format($product['regular_price']) ?></span>
                                 <?php endif; ?>
                             </div>
-                            <a href="<?= SITE_LINK ?>/product/<?= $product['slug'] ?>" class="bg-slate-900 text-white p-3 sm:p-4 rounded-xl hover:bg-blue-600 transition-all active:scale-90 group-hover:rotate-6">
-                                <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
-                            </a>
                         </div>
-                    </div>
+                    </a>
+                    <a href="<?= SITE_LINK ?>/product/<?= $product['slug'] ?>" class="mt-auto w-full bg-slate-950 text-white py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest hover:bg-blue-600 transition-all active:scale-95">View Details</a>
                 </div>
-                <?php endforeach; ?>
-            </div>
+            <?php endforeach; ?>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- Why Choose Us Section (Dynamic) -->
-    <section class="py-20 sm:py-32 bg-white overflow-hidden">
-        <div class="max-w-7xl mx-auto px-6 sm:px-8">
-            <div class="grid lg:grid-cols-2 gap-16 sm:gap-24 items-center">
-                <div class="space-y-10 sm:space-y-16 text-center lg:text-left">
-                    <h2 class="text-4xl sm:text-7xl font-black text-slate-900 tracking-tighter leading-[0.9]">The Ananya <br><span class="text-blue-600">Standard.</span></h2>
-                    <div class="grid sm:grid-cols-2 gap-8 text-left">
-                        <?php foreach($features as $feature): ?>
-                        <div class="space-y-4 group">
-                            <div class="w-14 h-14 bg-<?= $feature['color_theme'] ?>-50 text-<?= $feature['color_theme'] ?>-600 rounded-2xl flex items-center justify-center font-black text-xl group-hover:bg-<?= $feature['color_theme'] ?>-600 group-hover:text-white transition-all"><?= $feature['number_text'] ?></div>
-                            <h4 class="font-black text-slate-900 uppercase text-[12px] tracking-widest"><?= htmlspecialchars($feature['title']) ?></h4>
-                            <p class="text-sm text-slate-500 leading-relaxed"><?= htmlspecialchars($feature['description']) ?></p>
-                        </div>
-                        <?php endforeach; ?>
+<!-- ⭐ FEATURES SECTION ⭐ -->
+<section class="py-24 sm:py-40 bg-white relative overflow-hidden">
+    <div class="absolute top-0 right-0 w-1/2 h-full bg-slate-50 rounded-l-[5rem] -z-0 hidden lg:block"></div>
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 relative z-10">
+        <div class="grid lg:grid-cols-2 gap-20 items-center">
+            <div class="space-y-12 reveal">
+                <h2 class="text-5xl sm:text-7xl font-black text-slate-900 tracking-tighter leading-[0.9]">Why trust <br><span class="text-blue-600">Ananya?</span></h2>
+                <div class="grid sm:grid-cols-2 gap-x-10 gap-y-12">
+                    <?php foreach($features as $feature): 
+                        $colors = ['blue' => 'bg-blue-50 text-blue-600', 'emerald' => 'bg-emerald-50 text-emerald-600', 'indigo' => 'bg-indigo-50 text-indigo-600', 'pink' => 'bg-pink-50 text-pink-600', 'amber' => 'bg-amber-50 text-amber-600', 'purple' => 'bg-purple-50 text-purple-600'];
+                        $c = $colors[$feature['color_theme']] ?? $colors['blue'];
+                    ?>
+                    <div class="space-y-4 group">
+                        <div class="w-16 h-16 <?= $c ?> rounded-2xl flex items-center justify-center font-black text-2xl group-hover:scale-110 transition-transform duration-500"><?= $feature['number_text'] ?></div>
+                        <h4 class="font-black text-slate-900 uppercase text-xs tracking-widest"><?= htmlspecialchars($feature['title']) ?></h4>
+                        <p class="text-slate-500 font-medium leading-relaxed text-sm"><?= htmlspecialchars($feature['description']) ?></p>
                     </div>
+                    <?php endforeach; ?>
                 </div>
-                <!-- Testimonial Card -->
-                <div class="bg-slate-950 rounded-[3rem] p-10 sm:p-16 text-white relative overflow-hidden group">
-                    <div class="absolute -top-20 -right-20 w-80 h-80 bg-blue-600/10 rounded-full blur-[120px]"></div>
-                    <p class="text-xl sm:text-2xl font-bold italic relative z-10"><?= htmlspecialchars($home_data['testimonial_quote'] ?? '') ?></p>
-                    <div class="mt-12 flex items-center gap-4 relative z-10">
-                        <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center font-black text-xl"><?= htmlspecialchars($home_data['testimonial_initials'] ?? 'AK') ?></div>
+            </div>
+            <div class="reveal" style="transition-delay: 300ms;">
+                <div class="bg-slate-950 rounded-[3.5rem] p-10 sm:p-20 text-white relative shadow-2xl overflow-hidden group">
+                    <div class="absolute -top-20 -right-20 w-80 h-80 bg-blue-600/20 rounded-full blur-[120px] group-hover:scale-110 transition-transform duration-1000"></div>
+                    <svg class="w-16 h-16 text-blue-600 opacity-20 mb-10" fill="currentColor" viewBox="0 0 32 32"><path d="M10 8v8h6l-3 6h7l3-6v-8h-13zM22 8v8h6l-3 6h7l3-6v-8h-13z"></path></svg>
+                    <p class="text-xl sm:text-3xl font-bold italic leading-snug relative z-10"><?= htmlspecialchars($home_data['testimonial_quote'] ?? 'The best shop in Khusrupur!') ?></p>
+                    <div class="mt-16 flex items-center gap-5 relative z-10">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl flex items-center justify-center font-black text-2xl shadow-xl"><?= htmlspecialchars($home_data['testimonial_initials'] ?? 'AK') ?></div>
                         <div>
-                            <p class="font-black text-lg"><?= htmlspecialchars($home_data['testimonial_name'] ?? 'Guest') ?></p>
-                            <p class="text-[10px] text-blue-500 uppercase font-black tracking-widest"><?= htmlspecialchars($home_data['testimonial_role'] ?? 'Customer') ?></p>
+                            <p class="font-black text-xl leading-none mb-2"><?= htmlspecialchars($home_data['testimonial_name'] ?? 'Guest') ?></p>
+                            <p class="text-[10px] text-blue-400 uppercase font-black tracking-widest"><?= htmlspecialchars($home_data['testimonial_role'] ?? 'Happy Customer') ?></p>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
+
+<!-- 🤙 QUICK CALLBACK SECTION 🤙 -->
+<section class="py-16 sm:py-32 bg-slate-50 relative overflow-hidden reveal">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 relative z-10">
+        <div class="bg-white rounded-[2.5rem] sm:rounded-[3.5rem] shadow-3xl overflow-hidden flex flex-col lg:flex-row border border-slate-100">
+            <!-- Info Side -->
+            <div class="lg:w-1/2 p-8 sm:p-16 xl:p-20 bg-slate-950 text-white flex flex-col justify-center space-y-8 relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-64 h-64 bg-blue-600/20 rounded-full blur-[100px]"></div>
+                <div class="relative z-10">
+                    <h2 class="text-3xl sm:text-6xl font-black tracking-tighter leading-none mb-6">Need <br><span class="text-blue-500 italic">Assistance?</span></h2>
+                    <p class="text-slate-400 text-base sm:text-lg font-medium leading-relaxed mb-8">Not sure which model fits your budget? Request a call back and we will help you choose the best device.</p>
+                    <div class="flex items-center gap-5 p-4 sm:p-5 bg-white/5 border border-white/10 rounded-2xl w-fit">
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white shrink-0">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-[9px] sm:text-[10px] font-black uppercase tracking-widest text-blue-400 mb-0.5">Call Us Directly</p>
+                            <p class="text-lg sm:text-xl font-black leading-none"><?= htmlspecialchars($display_phone) ?></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Form Side -->
+            <div class="lg:w-1/2 p-8 sm:p-16 xl:p-20 relative" id="contact-card">
+                 <!-- Success View -->
+                 <div id="success-view" class="hidden flex flex-col items-center text-center py-10 fade-in-up">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mb-6">
+                        <svg class="w-8 h-8 sm:w-10 sm:h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-black tracking-tight mb-4 text-slate-900">Request Sent!</h2>
+                    <p class="text-slate-500 font-bold mb-8">Bhai, hum aapko jaldi call karenge. (Approx 15-30 mins)</p>
+                    <button onclick="location.reload()" class="bg-slate-100 px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest text-slate-900 hover:bg-slate-200 transition-colors">New Request</button>
+                </div>
+
+                <!-- Form View -->
+                <div id="form-view">
+                    <form id="index-callback-form" class="space-y-5 sm:space-y-6">
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Full Name</label>
+                            <input type="text" name="full_name" required placeholder="Ex: Rahul Kumar" class="w-full bg-slate-50 border-2 border-slate-100 px-5 py-4 rounded-xl sm:rounded-2xl focus:border-blue-600 outline-none transition-all font-bold">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">Phone Number</label>
+                            <input type="tel" name="phone" required placeholder="+91" class="w-full bg-slate-50 border-2 border-slate-100 px-5 py-4 rounded-xl sm:rounded-2xl focus:border-blue-600 outline-none transition-all font-bold">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-2">How can we help?</label>
+                            <textarea name="message" rows="2" placeholder="Tell us what you're looking for..." class="w-full bg-slate-50 border-2 border-slate-100 px-5 py-4 rounded-xl sm:rounded-2xl focus:border-blue-600 outline-none transition-all font-bold resize-none"></textarea>
+                        </div>
+                        <button type="submit" id="submit-btn" class="w-full bg-blue-600 text-white py-5 sm:py-6 rounded-xl sm:rounded-2xl font-black text-xs uppercase tracking-[0.3em] hover:bg-slate-900 transition-all shadow-xl active:scale-95 flex items-center justify-center gap-3">
+                            <span>Get Call Back</span>
+                        </button>
+                        <p id="error-msg" class="text-center text-red-500 text-xs font-bold hidden"></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 📍 DYNAMIC MAP SECTION: Visit Us 📍 -->
+<section class="py-24 sm:py-32 bg-slate-900 relative overflow-hidden reveal">
+    <!-- Background Elements -->
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute top-0 right-0 w-1/2 h-full bg-blue-600/5 blur-[120px]"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 relative z-10">
+        <div class="bg-slate-800/50 rounded-[3rem] border border-white/5 overflow-hidden flex flex-col lg:flex-row shadow-3xl">
+            <!-- Details Column -->
+            <div class="lg:w-1/3 p-8 sm:p-12 xl:p-16 flex flex-col justify-center bg-slate-900/50 backdrop-blur-xl relative z-20">
+                <div class="mb-10">
+                    <div class="inline-flex items-center gap-2 text-blue-400 text-[10px] font-black uppercase tracking-[0.4em] mb-4">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path></svg>
+                        Find Us
+                    </div>
+                    <h2 class="text-4xl sm:text-5xl font-black text-white tracking-tighter leading-tight mb-6">Experience <br>it <span class="text-blue-500">Live.</span></h2>
+                    <p class="text-slate-400 font-bold leading-relaxed mb-8 italic"><?= htmlspecialchars($display_address) ?></p>
+                </div>
+
+                <div class="space-y-6">
+                    <a href="https://www.google.com/maps/dir/?api=1&destination=Ananya+telecom+Khusrupur" target="_blank" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-5 rounded-2xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-3 transition-all shadow-xl shadow-blue-600/20 active:scale-95 group">
+                        Get Directions
+                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                    </a>
+                    <div class="flex items-center gap-4 px-2">
+                        <div class="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center text-emerald-400 shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                        </div>
+                        <p class="text-sm font-black text-slate-200"><?= htmlspecialchars($display_phone) ?></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Column -->
+            <div class="lg:w-2/3 h-[400px] lg:h-auto min-h-[450px] relative">
+                <iframe 
+                    class="absolute inset-0 w-full h-full grayscale-[0.2] contrast-[1.1] opacity-90"
+                    src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d14397.643031086054!2d85.3868378!3d25.4849237!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f29b07f2a3e205%3A0x317a1ca8fe704bc!2sAnanya%20telecom!5e0!3m2!1sen!2sin!4v1711123456789!5m2!1sen!2sin" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+                <!-- Subtle Gradient Over Map Edge -->
+                <div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-slate-900 to-transparent hidden lg:block"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Scroll Reveal & Callback logic -->
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- REVEAL ANIMATION ---
+        const observerOptions = { 
+            threshold: 0.05, // Lowered threshold for better mobile detection
+            rootMargin: '0px 0px -50px 0px' 
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- CALLBACK FORM HANDLER ---
+        const form = document.getElementById('index-callback-form');
+        if(form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const btn = document.getElementById('submit-btn');
+                const errorMsg = document.getElementById('error-msg');
+                const formView = document.getElementById('form-view');
+                const successView = document.getElementById('success-view');
+
+                btn.disabled = true;
+                btn.innerHTML = '<div class="loader-spin"></div> <span>Sending...</span>';
+                errorMsg.classList.add('hidden');
+
+                const formData = new FormData(this);
+
+                fetch('<?= SITE_LINK ?>/contact', { 
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === 'success') {
+                        formView.classList.add('fade-out');
+                        setTimeout(() => {
+                            formView.classList.add('hidden');
+                            successView.classList.remove('hidden');
+                        }, 500);
+                    } else {
+                        btn.disabled = false;
+                        btn.innerHTML = '<span>Get Call Back</span>';
+                        errorMsg.innerText = data.message;
+                        errorMsg.classList.remove('hidden');
+                    }
+                })
+                .catch(() => {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span>Get Call Back</span>';
+                    errorMsg.innerText = "Error. Please try again.";
+                    errorMsg.classList.remove('hidden');
+                });
+            });
+        }
+    });
+</script>
 
 <?php include 'includes/footer.php'; ?>

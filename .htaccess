@@ -7,13 +7,13 @@ Options -Indexes
 # Specific Route Mappings
 # ---------------------------------------------------------
 
-# Route /Categories to pages/Categories.php (Shows all categories)
+# Route /Categories to pages/Categories.php
 RewriteRule ^Categories/?$ pages/Categories.php [L,NC,QSA]
 
-# Route /Category/cat-name to pages/Categories.php with the cat parameter
+# Route /Category/cat-name to pages/Categories.php
 RewriteRule ^Category/([^/]+)/?$ pages/Categories.php?cat=$1 [L,NC,QSA]
 
-# Route /product/product-name to pages/single-product.php with the product parameter
+# Route /product/product-name to pages/single-product.php
 RewriteRule ^product/([^/]+)/?$ pages/single-product.php?product=$1 [L,NC,QSA]
 
 # Route /shop to pages/shop.php
@@ -23,9 +23,23 @@ RewriteRule ^shop/?$ pages/shop.php [L,NC,QSA]
 RewriteRule ^gallery/?$ pages/gallery.php [L,NC,QSA]
 
 # ---------------------------------------------------------
-# Generic Route Mapping (The "etc" part)
+# Specific Admin Login Route (Baki as it is rahega)
 # ---------------------------------------------------------
-# If a user types /about, it will look for pages/about.php
+# Agar user /admin/login maange, toh admin/index.php load ho
+RewriteRule ^admin/login/?$ admin/index.php [L,NC,QSA]  
+
+# ---------------------------------------------------------
+# Admin Folder Mapping (URL /admin/page -> admin/pages/page.php)
+# ---------------------------------------------------------
+# Agar user /admin/login type karega, toh file admin/pages/login.php load hogi
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^admin/([^/]+)/?$ admin/pages/$1.php [L,NC,QSA]
+
+# ---------------------------------------------------------
+# Generic Route Mapping (Main Pages)
+# ---------------------------------------------------------
+# Agar user /about type karega, toh file pages/about.php load hogi
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^([^/]+)/?$ pages/$1.php [L,QSA]

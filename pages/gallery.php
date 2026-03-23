@@ -1,265 +1,205 @@
 <?php
 // pages/gallery.php
+session_start();
+require_once '../includes/config.php';
+require_once '../includes/db.php';
+
+/**
+ * 1. Fetch Gallery Hero Settings
+ */
+try {
+    $stmtSets = $pdo->query("SELECT * FROM gallery_settings WHERE id = 1");
+    $g_settings = $stmtSets->fetch() ?: [];
+} catch (PDOException $e) { $g_settings = []; }
+
+/**
+ * 2. Fetch All Gallery Items
+ */
+try {
+    $stmtItems = $pdo->query("SELECT * FROM gallery_items ORDER BY sort_order ASC, created_at DESC");
+    $gallery_items = $stmtItems->fetchAll() ?: [];
+    
+    // Extract unique categories for the filter bar
+    $categories = array_unique(array_column($gallery_items, 'category'));
+} catch (PDOException $e) { 
+    $gallery_items = []; 
+    $categories = [];
+}
+
 include '../includes/header.php';
 include '../includes/nav.php';
 ?>
 
-    <!-- Gallery Hero Section -->
-    <section class="pt-32 pb-16 sm:pt-40 sm:pb-24 bg-slate-950 text-white relative overflow-hidden">
-        <div class="absolute inset-0 opacity-40 pointer-events-none">
-            <div class="absolute top-0 right-0 w-[400px] md:w-[600px] h-[400px] md:h-[600px] bg-blue-600/20 rounded-full blur-[100px] md:blur-[140px]"></div>
-            <div class="absolute bottom-0 left-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-emerald-600/10 rounded-full blur-[100px] md:blur-[140px]"></div>
-        </div>
+<!-- Gallery Hero Section -->
+<section class="pt-32 pb-16 sm:pt-44 sm:pb-24 bg-slate-950 text-white relative overflow-hidden">
+    <div class="absolute inset-0 opacity-40 pointer-events-none">
+        <div class="absolute top-0 right-0 w-[400px] md:w-[600px] h-[400px] md:h-[600px] bg-blue-600/20 rounded-full blur-[100px] md:blur-[140px]"></div>
+        <div class="absolute bottom-0 left-0 w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-emerald-600/10 rounded-full blur-[100px] md:blur-[140px]"></div>
+    </div>
+    
+    <div class="max-w-7xl mx-auto px-6 sm:px-8 relative z-10 w-full text-center">
+        <!-- Breadcrumbs -->
+        <nav class="flex justify-center mb-6 sm:mb-8" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-2 text-[9px] sm:text-[11px] font-black uppercase tracking-[0.3em]">
+                <li><a href="<?= SITE_LINK ?>/" class="text-slate-400 hover:text-white transition-colors">Home</a></li>
+                <li class="flex items-center text-blue-50">
+                    <svg class="w-3 h-3 text-slate-600 mx-1 sm:mx-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
+                    <span class="text-blue-500">Gallery</span>
+                </li>
+            </ol>
+        </nav>
+
+        <h1 class="text-4xl sm:text-6xl md:text-7xl xl:text-8xl font-black mb-6 tracking-tighter leading-[0.9]">
+            <?= htmlspecialchars($g_settings['hero_title'] ?? 'Our') ?> <span class="text-blue-500"><?= htmlspecialchars($g_settings['hero_highlight'] ?? 'Moments.') ?></span>
+        </h1>
+        <p class="text-base sm:text-xl text-slate-400 font-medium leading-relaxed max-w-2xl mx-auto">
+            <?= htmlspecialchars($g_settings['hero_desc'] ?? 'Explore our showroom and premium devices.') ?>
+        </p>
+    </div>
+</section>
+
+<!-- Gallery Content Section -->
+<section class="py-12 sm:py-20 bg-slate-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div class="max-w-7xl mx-auto px-6 sm:px-8 relative z-10 w-full text-center">
-            <!-- Breadcrumbs -->
-            <nav class="flex justify-center mb-6 sm:mb-8" aria-label="Breadcrumb">
-                <ol class="inline-flex items-center space-x-2 text-[9px] sm:text-[11px] font-black uppercase tracking-[0.3em]">
-                    <li class="inline-flex items-center">
-                        <a href="<?= SITE_LINK ?>/" class="text-slate-400 hover:text-white transition-colors">Home</a>
-                    </li>
-                    <li aria-current="page">
-                        <div class="flex items-center">
-                            <svg class="w-3 h-3 text-slate-600 mx-1 sm:mx-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"></path></svg>
-                            <span class="text-blue-500">Gallery</span>
-                        </div>
-                    </li>
-                </ol>
-            </nav>
-
-            <h1 class="text-4xl sm:text-6xl md:text-7xl xl:text-8xl font-black mb-6 tracking-tighter leading-[0.9]">
-                Our <span class="text-blue-500">Moments.</span>
-            </h1>
-            <p class="text-base sm:text-xl text-slate-400 font-medium leading-relaxed max-w-2xl mx-auto">
-                Explore our state-of-the-art showroom, our happy customers, and the latest premium devices we deliver every day.
-            </p>
-        </div>
-    </section>
-
-    <!-- Gallery Content Section -->
-    <section class="py-12 sm:py-20 bg-slate-50 min-h-screen">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mb-12 sm:mb-16">
+            <button class="filter-btn active px-7 py-3.5 rounded-2xl text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all bg-slate-900 text-white shadow-xl shadow-slate-900/10" data-filter="all">All</button>
             
-            <!-- Filter Bar -->
-            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-12 sm:mb-16">
-                <button class="filter-btn active px-6 py-3 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all border-2 border-transparent bg-slate-900 text-white shadow-xl" data-filter="all">All</button>
-                <button class="filter-btn px-6 py-3 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all border-2 border-slate-200 bg-white text-slate-600 hover:border-blue-600 hover:text-blue-600" data-filter="store">Showroom</button>
-                <button class="filter-btn px-6 py-3 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all border-2 border-slate-200 bg-white text-slate-600 hover:border-blue-600 hover:text-blue-600" data-filter="customers">Customers</button>
-                <button class="filter-btn px-6 py-3 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all border-2 border-slate-200 bg-white text-slate-600 hover:border-blue-600 hover:text-blue-600" data-filter="phones">Phones</button>
-                <button class="filter-btn px-6 py-3 rounded-full text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all border-2 border-slate-200 bg-white text-slate-600 hover:border-blue-600 hover:text-blue-600" data-filter="events">Events</button>
-            </div>
-
-            <!-- Advanced Masonry Grid -->
-            <div id="gallery-grid" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 sm:gap-6 space-y-4 sm:space-y-6">
-                
-                <!-- Item 1: Store -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="store">
-                    <img src="https://images.unsplash.com/photo-1556656793-08538906a9f8?auto=format&fit=crop&q=80&w=800" alt="Inside Ananya Telecom" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-blue-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Showroom</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Premium Store Experience</h3>
-                    </div>
-                </div>
-
-                <!-- Item 2: Phones -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="phones">
-                    <img src="https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&q=80&w=800" alt="Latest iPhone Display" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-blue-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Phones</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">iPhone 15 Series Launch</h3>
-                    </div>
-                </div>
-
-                <!-- Item 3: Customers -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="customers">
-                    <img src="https://images.unsplash.com/photo-1556740749-887f6717d7e4?auto=format&fit=crop&q=80&w=800" alt="Happy Customer Unboxing" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-emerald-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Customers</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Happy Unboxing Moments</h3>
-                    </div>
-                </div>
-
-                <!-- Item 4: Phones -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="phones">
-                    <img src="https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?auto=format&fit=crop&q=80&w=800" alt="Samsung Galaxy S24 Ultra" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-blue-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Phones</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Samsung S24 Ultra Display</h3>
-                    </div>
-                </div>
-
-                <!-- Item 5: Events -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="events">
-                    <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&q=80&w=800" alt="Festive Offer Launch" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-pink-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Events</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Diwali Mega Sale Setup</h3>
-                    </div>
-                </div>
-
-                <!-- Item 6: Store -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="store">
-                    <img src="https://images.unsplash.com/photo-1541560052-5e137f229371?auto=format&fit=crop&q=80&w=800" alt="Accessories Section" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-blue-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Showroom</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Premium Accessories Wall</h3>
-                    </div>
-                </div>
-
-                <!-- Item 7: Customers -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="customers">
-                    <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&q=80&w=800" alt="Store Service" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-emerald-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Customers</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Data Transfer & Setup</h3>
-                    </div>
-                </div>
-
-                <!-- Item 8: Phones -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="phones">
-                    <img src="https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&q=80&w=800" alt="Nothing Phone LED" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-blue-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Phones</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Exclusive Nothing (2) Demo</h3>
-                    </div>
-                </div>
-
-                <!-- Item 9: Events -->
-                <div class="gallery-item relative overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] group cursor-pointer break-inside-avoid shadow-sm border border-slate-100 bg-white" data-category="events">
-                    <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&q=80&w=800" alt="Tech Expo" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-700 ease-in-out">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-900/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-6">
-                        <p class="text-pink-400 text-[9px] sm:text-[10px] font-black uppercase tracking-widest mb-1">Events</p>
-                        <h3 class="text-white text-lg sm:text-xl font-bold leading-tight">Brand Meetup 2025</h3>
-                    </div>
-                </div>
-                
-            </div>
+            <?php foreach($categories as $cat): ?>
+                <button class="filter-btn px-7 py-3.5 rounded-2xl text-[10px] sm:text-xs font-black uppercase tracking-[0.2em] transition-all bg-white text-slate-500 border border-slate-200 hover:border-blue-500 hover:text-blue-600 shadow-sm" data-filter="<?= htmlspecialchars($cat) ?>">
+                    <?= htmlspecialchars(ucfirst($cat)) ?>
+                </button>
+            <?php endforeach; ?>
         </div>
-    </section>
 
-    <!-- Lightbox Modal (Hidden by default) -->
-    <div id="lightbox" class="fixed inset-0 z-[300] bg-slate-950/95 backdrop-blur-xl hidden flex-col items-center justify-center opacity-0 transition-opacity duration-300 p-4 sm:p-8">
-        
-        <!-- Mobile Responsive Close Button (Fixed positioning + High Z-index) -->
-        <button id="lightbox-close" class="fixed top-4 right-4 sm:top-8 sm:right-8 z-[310] w-12 h-12 sm:w-14 sm:h-14 bg-white/20 hover:bg-white/30 backdrop-blur-md rounded-full flex items-center justify-center text-white transition-all active:scale-90 shadow-2xl">
-            <svg class="w-6 h-6 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-        </button>
-        
-        <!-- Image Container -->
-        <div class="relative w-full max-w-5xl flex flex-col items-center transform scale-95 transition-transform duration-300 mt-12 sm:mt-0 px-2 sm:px-12" id="lightbox-content">
-            <img id="lightbox-img" src="" alt="Gallery Image" class="max-h-[65vh] sm:max-h-[75vh] w-auto max-w-full object-contain rounded-xl sm:rounded-2xl shadow-2xl border border-white/10">
-            <div class="mt-4 sm:mt-6 text-center px-4 w-full">
-                <p id="lightbox-caption" class="text-white text-base sm:text-2xl font-black tracking-tight leading-tight truncate sm:whitespace-normal"></p>
-                <p id="lightbox-category" class="text-blue-400 text-[9px] sm:text-xs font-black uppercase tracking-widest mt-1 sm:mt-2"></p>
-            </div>
+        <!-- Masonry Grid -->
+        <div id="gallery-grid" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 sm:gap-6 space-y-4 sm:space-y-6">
+            <?php if (empty($gallery_items)): ?>
+                <div class="col-span-full text-center py-20 text-slate-400 font-bold">No gallery items found.</div>
+            <?php else: foreach($gallery_items as $item): ?>
+                <div class="gallery-item group relative overflow-hidden rounded-[2rem] cursor-pointer break-inside-avoid shadow-sm border border-slate-200/50 bg-white transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/10" 
+                     data-category="<?= htmlspecialchars($item['category']) ?>"
+                     onclick="openGalleryModal('<?= htmlspecialchars($item['image_url']) ?>', '<?= htmlspecialchars($item['title']) ?>', '<?= htmlspecialchars(ucfirst($item['category'])) ?>')">
+                    
+                    <div class="relative overflow-hidden">
+                        <img src="<?= htmlspecialchars($item['image_url']) ?>" alt="<?= htmlspecialchars($item['title']) ?>" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-1000 ease-out">
+                        <!-- Overlay on Hover -->
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
+                            <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                                <p class="text-blue-400 text-[10px] font-black uppercase tracking-[0.3em] mb-2"><?= htmlspecialchars(ucfirst($item['category'])) ?></p>
+                                <h3 class="text-white text-xl font-bold tracking-tight"><?= htmlspecialchars($item['title']) ?></h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; endif; ?>
         </div>
     </div>
+</section>
 
-    <!-- Gallery Logic Script -->
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Filter Functionality
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            const galleryItems = document.querySelectorAll('.gallery-item');
+<!-- ✨ PREMIUM LIGHTBOX MODAL ✨ -->
+<div id="galleryModal" class="fixed inset-0 z-[10000] invisible opacity-0 transition-all duration-500 flex items-center justify-center p-4 sm:p-10">
+    <!-- Blur Overlay -->
+    <div class="absolute inset-0 bg-slate-950/95 backdrop-blur-3xl modal-overlay cursor-zoom-out" onclick="closeGalleryModal()"></div>
+    
+    <!-- UI: Close Button (Large touch target) -->
+    <button onclick="closeGalleryModal()" class="fixed top-6 right-6 sm:top-10 sm:right-10 z-[10010] w-12 h-12 sm:w-16 sm:h-16 bg-white/10 hover:bg-red-500 backdrop-blur-xl border border-white/20 rounded-full flex items-center justify-center text-white transition-all active:scale-90 group">
+        <svg class="w-6 h-6 sm:w-8 sm:h-8 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
+    </button>
+    
+    <!-- Image & Details Container -->
+    <div id="modalContent" class="relative w-full max-w-6xl transform scale-90 translate-y-10 opacity-0 transition-all duration-500 z-[10005] flex flex-col items-center">
+        
+        <div class="relative group w-full flex justify-center">
+            <div class="relative bg-slate-900/50 rounded-[2.5rem] p-2 sm:p-4 border border-white/10 shadow-2xl overflow-hidden">
+                <img id="modalImg" src="" alt="Preview" class="max-h-[65vh] sm:max-h-[75vh] w-auto max-w-full rounded-[1.8rem] object-contain shadow-2xl">
+            </div>
+        </div>
+        
+        <div class="mt-8 text-center max-w-2xl px-6">
+            <span id="modalCategory" class="inline-block px-4 py-1.5 rounded-full bg-blue-600 text-white text-[9px] sm:text-[10px] font-black uppercase tracking-[0.3em] mb-4"></span>
+            <h3 id="modalCaption" class="text-white text-2xl sm:text-4xl font-black tracking-tighter leading-tight"></h3>
+        </div>
+    </div>
+</div>
 
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    // Remove active styling from all buttons
-                    filterBtns.forEach(b => {
-                        b.classList.remove('bg-slate-900', 'text-white', 'border-transparent', 'active');
-                        b.classList.add('bg-white', 'text-slate-600', 'border-slate-200');
-                    });
-                    
-                    // Add active styling to clicked button
-                    btn.classList.add('bg-slate-900', 'text-white', 'border-transparent', 'active');
-                    btn.classList.remove('bg-white', 'text-slate-600', 'border-slate-200');
+<style>
+    /* Modal Animation States */
+    #galleryModal.visible { visibility: visible; opacity: 1; }
+    #galleryModal.visible #modalContent { transform: scale(1) translateY(0); opacity: 1; }
+    
+    /* Smooth filter transitions */
+    .gallery-item { transition: opacity 0.4s ease, transform 0.4s ease, box-shadow 0.4s ease; }
+    
+    /* Body Lock */
+    body.modal-open { overflow: hidden !important; }
 
-                    const filterValue = btn.getAttribute('data-filter');
+    /* Custom breakpoint fix */
+    @media (max-width: 640px) {
+        #gallery-grid { columns: 1; }
+    }
+</style>
 
-                    // Filter images
-                    galleryItems.forEach(item => {
-                        if (filterValue === 'all' || item.getAttribute('data-category') === filterValue) {
-                            item.style.display = 'block';
-                            // Slight delay to allow display:block to apply before animating opacity
-                            setTimeout(() => {
-                                item.style.opacity = '1';
-                                item.style.transform = 'scale(1)';
-                            }, 50);
-                        } else {
-                            item.style.opacity = '0';
-                            item.style.transform = 'scale(0.9)';
-                            // Wait for animation to finish before hiding
-                            setTimeout(() => {
-                                item.style.display = 'none';
-                            }, 300);
-                        }
-                    });
-                });
+<script>
+    const modal = document.getElementById('galleryModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalCaption = document.getElementById('modalCaption');
+    const modalCategory = document.getElementById('modalCategory');
+    const content = document.getElementById('modalContent');
+
+    function openGalleryModal(imgSrc, title, category) {
+        // Set data
+        modalImg.src = imgSrc;
+        modalCaption.textContent = title;
+        modalCategory.textContent = category;
+        
+        // Show modal
+        modal.classList.add('visible');
+        document.body.classList.add('modal-open');
+    }
+
+    function closeGalleryModal() {
+        modal.classList.remove('visible');
+        document.body.classList.remove('modal-open');
+        // Clean up source after animation ends to avoid flicker next time
+        setTimeout(() => { modalImg.src = ''; }, 500);
+    }
+
+    // --- Filter Logic ---
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // UI Toggle
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('bg-slate-900', 'text-white', 'shadow-xl', 'active');
+                b.classList.add('bg-white', 'text-slate-500', 'border-slate-200');
             });
+            this.classList.add('bg-slate-900', 'text-white', 'shadow-xl', 'active');
+            this.classList.remove('bg-white', 'text-slate-500', 'border-slate-200');
 
-            // Lightbox Functionality
-            const lightbox = document.getElementById('lightbox');
-            const lightboxImg = document.getElementById('lightbox-img');
-            const lightboxCaption = document.getElementById('lightbox-caption');
-            const lightboxCategory = document.getElementById('lightbox-category');
-            const closeBtn = document.getElementById('lightbox-close');
-            const lightboxContent = document.getElementById('lightbox-content');
+            const filter = this.getAttribute('data-filter');
+            const items = document.querySelectorAll('.gallery-item');
 
-            // Open Lightbox
-            galleryItems.forEach(item => {
-                item.addEventListener('click', () => {
-                    const img = item.querySelector('img');
-                    const title = item.querySelector('h3').innerText;
-                    const cat = item.querySelector('p').innerText;
-
-                    lightboxImg.src = img.src;
-                    lightboxCaption.innerText = title;
-                    lightboxCategory.innerText = cat;
-
-                    lightbox.classList.remove('hidden');
-                    lightbox.classList.add('flex');
-                    
-                    // Small delay to trigger transition
+            items.forEach(item => {
+                if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                    item.style.display = 'block';
                     setTimeout(() => {
-                        lightbox.classList.add('opacity-100');
-                        lightboxContent.classList.remove('scale-95');
-                        lightboxContent.classList.add('scale-100');
+                        item.style.opacity = '1';
+                        item.style.transform = 'scale(1)';
                     }, 10);
-                    
-                    document.body.style.overflow = 'hidden'; // Prevent background scrolling
-                });
-            });
-
-            // Close Lightbox
-            const closeLightbox = () => {
-                lightbox.classList.remove('opacity-100');
-                lightboxContent.classList.remove('scale-100');
-                lightboxContent.classList.add('scale-95');
-                
-                setTimeout(() => {
-                    lightbox.classList.add('hidden');
-                    lightbox.classList.remove('flex');
-                    document.body.style.overflow = '';
-                }, 300);
-            };
-
-            closeBtn.addEventListener('click', closeLightbox);
-            
-            // Close when clicking outside the image container
-            lightbox.addEventListener('click', (e) => {
-                // If user clicks the background directly (not the image or content)
-                if (e.target === lightbox) {
-                    closeLightbox();
-                }
-            });
-
-            // Close on Escape key
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && !lightbox.classList.contains('hidden')) {
-                    closeLightbox();
+                } else {
+                    item.style.opacity = '0';
+                    item.style.transform = 'scale(0.95)';
+                    setTimeout(() => { item.style.display = 'none'; }, 400);
                 }
             });
         });
-    </script>
+    });
+
+    // Keyboard support (Escape key)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeGalleryModal();
+    });
+</script>
 
 <?php include '../includes/footer.php'; ?>
