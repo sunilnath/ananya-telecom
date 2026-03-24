@@ -70,7 +70,9 @@ if ($product['sale_price'] > 0) {
 }
 
 $js_images = [];
-foreach($images as $img) { $js_images[] = $img['image_url']; }
+foreach($images as $img) { 
+    $js_images[] = SITE_LINK . '/uploads/products/' . $img['image_url']; 
+}
 ?>
 
 <style>
@@ -92,15 +94,94 @@ foreach($images as $img) { $js_images[] = $img['image_url']; }
     .variant-btn-active { border-color: #2563eb !important; background-color: #eff6ff !important; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1); }
     .color-dot-active { outline: 2px solid #2563eb; outline-offset: 3px; transform: scale(1.1); }
 
-    /* Rich Text Modern Styles */
-    .rich-text-content h2 { font-size: 2.5rem; font-weight: 900; color: #0f172a; margin-bottom: 1.5rem; tracking: -0.05em; line-height: 1.1; }
-    .rich-text-content p { font-size: 1.125rem; color: #64748b; line-height: 1.8; margin-bottom: 1.5rem; }
-    .rich-text-content ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 2rem 0; }
-    .rich-text-content li { background: #fff; padding: 1.25rem; border-radius: 1.25rem; border: 1px solid #f1f5f9; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.75rem; }
-    .rich-text-content li::before { content: "✔"; color: #2563eb; font-size: 1.2rem; }
-.rich-text-content {
-    white-space: pre-line; /* Ya 'pre-wrap' use karein */
-}   
+    /* ==========================================================
+       🚀 RICH TEXT CSS (COMPREHENSIVE FOR ALL HTML TAGS)
+       ========================================================== */
+    .rich-text-content { 
+        color: #334155; 
+        line-height: 1.8; 
+        font-size: 1.125rem; 
+        word-wrap: break-word;
+    }
+    
+    /* Headings */
+    .rich-text-content h1, .rich-text-content h2, .rich-text-content h3, 
+    .rich-text-content h4, .rich-text-content h5, .rich-text-content h6 { 
+        font-weight: 900; 
+        color: #0f172a; 
+        margin-top: 2.5rem; 
+        margin-bottom: 1rem; 
+        letter-spacing: -0.025em; 
+        line-height: 1.3; 
+    }
+    .rich-text-content h1 { font-size: 2.5rem; }
+    .rich-text-content h2 { font-size: 2rem; }
+    .rich-text-content h3 { font-size: 1.75rem; }
+    .rich-text-content h4 { font-size: 1.5rem; }
+    .rich-text-content h5 { font-size: 1.25rem; }
+    .rich-text-content h6 { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; }
+
+    /* Paragraphs & Inline Elements */
+    .rich-text-content p { margin-bottom: 1.5rem; }
+    .rich-text-content strong, .rich-text-content b { color: #0f172a; font-weight: 800; }
+    .rich-text-content em, .rich-text-content i { font-style: italic; color: #475569; }
+    .rich-text-content u { text-decoration: underline; text-underline-offset: 4px; color: #2563eb; }
+    .rich-text-content s, .rich-text-content del { text-decoration: line-through; color: #94a3b8; }
+    .rich-text-content mark { background-color: #fef08a; padding: 0.2em 0.4em; border-radius: 0.25rem; color: #854d0e; }
+    .rich-text-content a { color: #2563eb; text-decoration: none; font-weight: 600; border-bottom: 2px solid transparent; transition: all 0.2s ease; }
+    .rich-text-content a:hover { color: #1d4ed8; border-bottom-color: #1d4ed8; }
+
+    /* Code & Keyboard Inputs */
+    .rich-text-content code { background: #f1f5f9; color: #db2777; padding: 0.2em 0.4em; border-radius: 0.375rem; font-family: monospace; font-size: 0.9em; }
+    .rich-text-content kbd { background: #0f172a; color: #fff; padding: 0.2em 0.5em; border-radius: 0.375rem; font-family: monospace; font-size: 0.85em; box-shadow: 0 3px 0 #000; }
+    .rich-text-content pre { background: #0f172a; color: #e2e8f0; padding: 1.5rem; border-radius: 1rem; overflow-x: auto; margin: 2rem 0; font-family: monospace; font-size: 0.95rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+    .rich-text-content pre code { background: transparent; color: inherit; padding: 0; }
+
+    /* Beautiful Unordered Lists (Checkmarks) */
+    .rich-text-content ul { display: flex; flex-direction: column; gap: 0.75rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+    .rich-text-content > ul > li { background: #f8fafc; padding: 1rem 1.25rem; border-radius: 1rem; border: 1px solid #e2e8f0; font-weight: 500; color: #1e293b; display: flex; align-items: flex-start; gap: 1rem; transition: all 0.3s ease; }
+    .rich-text-content > ul > li:hover { background: #fff; border-color: #bfdbfe; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.05); }
+    .rich-text-content > ul > li::before { content: "✓"; color: #2563eb; background: #eff6ff; width: 1.75rem; height: 1.75rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: bold; flex-shrink: 0; }
+
+    /* Ordered Lists */
+    .rich-text-content ol { margin: 1.5rem 0; padding-left: 1.25rem; counter-reset: item; display: flex; flex-direction: column; gap: 0.75rem; }
+    .rich-text-content ol > li { position: relative; padding-left: 0.5rem; color: #1e293b; font-weight: 500; list-style-type: none; }
+    .rich-text-content ol > li::before { content: counter(item) "."; counter-increment: item; position: absolute; left: -1.25rem; font-weight: 900; color: #2563eb; }
+
+    /* Nested Lists */
+    .rich-text-content ul ul, .rich-text-content ol ol, .rich-text-content ul ol, .rich-text-content ol ul { margin: 0.75rem 0 0 1.5rem; padding: 0; }
+    .rich-text-content ul ul li { padding: 0.5rem 0; background: transparent; border: none; align-items: center; }
+    .rich-text-content ul ul li:hover { box-shadow: none; background: transparent; }
+    .rich-text-content ul ul li::before { content: "•"; background: transparent; width: auto; height: auto; font-size: 1.5rem; color: #94a3b8; margin-right: -0.5rem; }
+
+    /* Definition Lists */
+    .rich-text-content dl { margin: 1.5rem 0; background: #f8fafc; padding: 1.5rem; border-radius: 1rem; border: 1px solid #e2e8f0; }
+    .rich-text-content dt { font-weight: 800; color: #0f172a; margin-top: 1rem; }
+    .rich-text-content dt:first-child { margin-top: 0; }
+    .rich-text-content dd { margin-left: 0; padding-left: 1rem; color: #475569; border-left: 2px solid #cbd5e1; margin-top: 0.5rem; }
+
+    /* Blockquotes */
+    .rich-text-content blockquote { border-left: 4px solid #3b82f6; background: #eff6ff; padding: 1.5rem 1.5rem 1.5rem 2.5rem; border-radius: 0 1rem 1rem 0; font-style: italic; margin: 2rem 0; color: #1e293b; position: relative; }
+    .rich-text-content blockquote::before { content: '"'; position: absolute; top: 0.5rem; left: 0.5rem; font-size: 4rem; color: #93c5fd; font-family: serif; line-height: 1; opacity: 0.3; }
+
+    /* Tables */
+    .rich-text-content table { display: block; overflow-x: auto; width: 100%; border-collapse: collapse; text-align: left; margin: 2rem 0; border: 1px solid #e2e8f0; border-radius: 0.5rem; white-space: nowrap; }
+    .rich-text-content th { background: #f8fafc; font-weight: 800; color: #0f172a; padding: 1rem 1.25rem; border-bottom: 2px solid #e2e8f0; }
+    .rich-text-content td { padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; color: #475569; }
+    .rich-text-content tbody tr:nth-child(even) td { background-color: #f8fafc; }
+    .rich-text-content tbody tr:hover td { background-color: #f1f5f9; }
+
+    /* Media & Embedded Elements */
+    .rich-text-content img, .rich-text-content video { max-width: 100%; height: auto; border-radius: 1rem; margin: 2rem auto; display: block; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .rich-text-content figure { margin: 2rem 0; text-align: center; }
+    .rich-text-content figure img { margin-bottom: 0.5rem; }
+    .rich-text-content figcaption { font-size: 0.875rem; color: #64748b; font-style: italic; }
+    .rich-text-content iframe { width: 100%; max-width: 100%; aspect-ratio: 16/9; border-radius: 1rem; border: none; margin: 2rem 0; background: #0f172a; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .rich-text-content audio { width: 100%; margin: 1.5rem 0; border-radius: 999px; }
+
+    /* Dividers */
+    .rich-text-content hr { border: none; border-top: 2px dashed #cbd5e1; margin: 3rem 0; }
+
     /* Modal Fixes */
     #gallery-lightbox {
         top: 0 !important;
@@ -127,23 +208,30 @@ foreach($images as $img) { $js_images[] = $img['image_url']; }
             <!-- 🖼️ Left: Interactive Image Gallery -->
             <div class="w-full lg:w-7/12 flex flex-col gap-6 lg:sticky lg:top-28">
                 <div id="main-image-container" class="zoom-container bg-white rounded-[3rem] border border-slate-200 p-10 sm:p-20 aspect-square flex items-center justify-center relative shadow-sm group">
-                    <?php if($product['badge_text']): ?>
-                        <span class="absolute top-8 left-8 <?= $product['badge_color'] ?> text-white text-[10px] font-black px-4 py-2 rounded-xl uppercase tracking-widest z-10 shadow-xl shadow-blue-600/10"><?= htmlspecialchars($product['badge_text']) ?></span>
+                    
+                    <?php if(!empty($product['badge_text'])): ?>
+                        <span class="absolute top-8 left-8 <?= htmlspecialchars($product['badge_color']) ?> text-white text-[10px] font-black px-4 py-2 rounded-xl uppercase tracking-widest z-10 shadow-xl shadow-blue-600/10">
+                            <?= htmlspecialchars($product['badge_text']) ?>
+                        </span>
                     <?php endif; ?>
                     
-                    <img id="main-product-image" src="<?= !empty($images) ? $images[0]['image_url'] : 'https://via.placeholder.com/800' ?>" class="w-full h-full object-contain mix-blend-multiply drop-shadow-2xl transition-transform duration-500">
+                    <img id="main-product-image" 
+                         src="<?= !empty($images) ? SITE_LINK . '/uploads/products/' . htmlspecialchars($images[0]['image_url']) : 'https://via.placeholder.com/800' ?>" 
+                         class="w-full h-full object-contain mix-blend-multiply drop-shadow-2xl transition-transform duration-500">
                     
                     <button onclick="openLightbox()" class="absolute bottom-8 right-8 bg-white/90 backdrop-blur-md w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-slate-500 hover:text-blue-600 transition-all scale-90 group-hover:scale-100 opacity-0 group-hover:opacity-100 hidden sm:flex">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path></svg>
                     </button>
                 </div>
 
-                <!-- Thumbnails -->
                 <div class="flex gap-4 overflow-x-auto no-scrollbar snap-x pb-4">
-                    <?php foreach($images as $idx => $img): ?>
-                        <button onclick="changeImg('<?= htmlspecialchars($img['image_url'], ENT_QUOTES) ?>', this)" 
+                    <?php foreach($images as $idx => $img): 
+                        // Using SITE_LINK to guarantee absolute URLs
+                        $full_img_url = SITE_LINK . '/uploads/products/' . htmlspecialchars($img['image_url']);
+                    ?>
+                        <button onclick="changeImg('<?= $full_img_url ?>', this)" 
                                 class="thumb-btn flex-shrink-0 w-20 h-20 sm:w-28 sm:h-28 bg-white rounded-3xl border-2 snap-center transition-all p-3 <?= $idx==0?'border-blue-600 ring-4 ring-blue-50':'border-slate-100' ?>">
-                            <img src="<?= htmlspecialchars($img['image_url']) ?>" class="w-full h-full object-contain mix-blend-multiply pointer-events-none">
+                            <img src="<?= $full_img_url ?>" class="w-full h-full object-contain mix-blend-multiply pointer-events-none">
                         </button>
                     <?php endforeach; ?>
                 </div>
@@ -238,29 +326,29 @@ foreach($images as $img) { $js_images[] = $img['image_url']; }
                 <button data-target="specs-pane" class="tab-btn py-5 px-8 sm:px-12 rounded-2xl font-black text-xs uppercase tracking-widest transition-all bg-white shadow-sm border-2 border-transparent text-slate-400 hover:text-slate-900 whitespace-nowrap">Specs</button>
             </div>
 
-            <div class="bg-white rounded-[3.5rem] border border-slate-200 p-8 sm:p-20 shadow-sm min-h-[500px]">
+            <div class="bg-white rounded-[3.5rem] border border-slate-200 p-8 sm:p-14 lg:p-20 shadow-sm min-h-[500px]">
                 <!-- Pane 1: Rich Description -->
-                <div class="rich-text-content max-w-4xl mx-auto">
-    <?php 
-    if(!empty($product['long_description'])) {
-        // Literal \r\n ko <br> mein convert kar rahe hain
-        $description = str_replace(['\r\n', '\r', '\n'], '<br>', $product['long_description']);
-        echo $description;
-    } else {
-        echo "<div class='text-center py-20 text-slate-400 italic uppercase font-black'>Experience coming soon.</div>";
-    }
-    ?>
-</div>
+                <div id="desc-pane" class="tab-pane rich-text-content max-w-4xl mx-auto">
+                    <?php 
+                    if(!empty($product['long_description'])) {
+                        // Agar HTML content hai directly DB mein, tab ye tag theek render hoga
+                        $description = nl2br(str_replace(['\r\n', '\r', '\n'], "\n", $product['long_description']));
+                        echo $description;
+                    } else {
+                        echo "<div class='text-center py-20 text-slate-400 italic uppercase font-black'>Experience coming soon.</div>";
+                    }
+                    ?>
+                </div>
 
                 <!-- Pane 2: Stylish Specifications -->
                 <div id="specs-pane" class="tab-pane hidden">
-                    <div class="max-w-5xl mx-auto">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-2">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
                             <?php if(!empty($specs)): ?>
                                 <?php foreach($specs as $spec): ?>
-                                    <div class="flex items-center justify-between py-8 border-b border-slate-50 hover:bg-slate-50/50 transition-colors px-6 rounded-2xl group">
-                                        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 group-hover:text-blue-600 transition-colors"><?= htmlspecialchars($spec['spec_key']) ?></span>
-                                        <span class="text-lg font-black text-slate-900 text-right"><?= htmlspecialchars($spec['spec_value']) ?></span>
+                                    <div class="flex items-center justify-between py-4 border-b border-slate-200/60 hover:bg-blue-50/50 transition-colors px-4 rounded-xl group">
+                                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500 group-hover:text-blue-600 transition-colors"><?= htmlspecialchars($spec['spec_key']) ?></span>
+                                        <span class="text-sm sm:text-base font-black text-slate-900 text-right w-1/2 break-words leading-tight"><?= htmlspecialchars($spec['spec_value']) ?></span>
                                     </div>
                                 <?php endforeach; ?>
                             <?php else: ?>
@@ -282,7 +370,8 @@ foreach($images as $img) { $js_images[] = $img['image_url']; }
                 <?php foreach($related as $r): ?>
                     <a href="<?= SITE_LINK ?>/product/<?= htmlspecialchars($r['slug']) ?>" class="group bg-white rounded-[2.5rem] p-6 border border-slate-100 hover:shadow-2xl transition-all duration-700 flex flex-col h-full">
                         <div class="aspect-square bg-slate-50/50 rounded-[2rem] mb-8 p-6 overflow-hidden relative">
-                            <img src="<?= htmlspecialchars($r['thumb'] ?: 'https://via.placeholder.com/400') ?>" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-all duration-700">
+                            <!-- Ensure related product thumbnails also use absolute paths -->
+                            <img src="<?= $r['thumb'] ? SITE_LINK . '/uploads/products/' . htmlspecialchars($r['thumb']) : 'https://via.placeholder.com/400' ?>" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-all duration-700">
                         </div>
                         <h4 class="text-lg font-black text-slate-900 mb-2 truncate group-hover:text-blue-600 transition-colors"><?= htmlspecialchars($r['name']) ?></h4>
                         <p class="text-blue-600 font-black text-xl mt-auto">₹<?= number_format($r['sale_price'] > 0 ? $r['sale_price'] : $r['regular_price']) ?></p>

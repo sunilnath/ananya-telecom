@@ -141,14 +141,28 @@ try {
                     <span class="text-[9px] sm:text-xs font-bold text-center leading-tight <?= empty($category_filter) ? 'text-blue-600' : 'text-slate-600' ?>">All</span>
                 </a>
 
-                <?php foreach($all_categories as $cat): ?>
-                <a href="<?= SITE_LINK ?>/shop?cat=<?= $cat['slug'] ?>" class="cat-card snap-start shrink-0 w-[4.5rem] sm:w-28 flex flex-col items-center gap-2 sm:gap-3 <?= $category_filter == $cat['slug'] ? 'active' : '' ?>">
-                    <div class="cat-img-wrapper w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white border-2 border-slate-200 flex items-center justify-center p-1 sm:p-1.5 transition-all duration-300 overflow-hidden">
-                        <img src="<?= htmlspecialchars($cat['image_url']) ?>" alt="<?= htmlspecialchars($cat['name']) ?>" class="w-full h-full object-cover rounded-full mix-blend-multiply">
-                    </div>
-                    <span class="text-[9px] sm:text-xs font-bold text-center leading-tight truncate w-full px-1 <?= $category_filter == $cat['slug'] ? 'text-blue-600' : 'text-slate-600' ?>"><?= htmlspecialchars($cat['name']) ?></span>
-                </a>
-                <?php endforeach; ?>
+               <?php foreach($all_categories as $cat): 
+    // Image path logic
+    $img_path = $cat['image_url'];
+    // Agar URL nahi hai, toh prefix lagao
+    if (!filter_var($img_path, FILTER_VALIDATE_URL)) {
+        $img_path = "uploads/categories/" . $img_path;
+    }
+?>
+    <a href="<?= SITE_LINK ?>/shop?cat=<?= $cat['slug'] ?>" 
+       class="cat-card snap-start shrink-0 w-[4.5rem] sm:w-28 flex flex-col items-center gap-2 sm:gap-3 <?= $category_filter == $cat['slug'] ? 'active' : '' ?>">
+        
+        <div class="cat-img-wrapper w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white border-2 border-slate-200 flex items-center justify-center p-1 sm:p-1.5 transition-all duration-300 overflow-hidden">
+            <img src="<?= htmlspecialchars($img_path) ?>" 
+                 alt="<?= htmlspecialchars($cat['name']) ?>" 
+                 class="w-full h-full object-cover rounded-full mix-blend-multiply">
+        </div>
+        
+        <span class="text-[9px] sm:text-xs font-bold text-center leading-tight truncate w-full px-1 <?= $category_filter == $cat['slug'] ? 'text-blue-600' : 'text-slate-600' ?>">
+            <?= htmlspecialchars($cat['name']) ?>
+        </span>
+    </a>
+<?php endforeach; ?>
             </div>
         </div>
 
@@ -274,7 +288,7 @@ try {
                                 <?php if($p['badge_text']): ?>
                                     <span class="absolute top-2 left-2 sm:top-4 sm:left-4 <?= $p['badge_color'] ?> text-white text-[7px] sm:text-[9px] font-black px-2 py-1 rounded sm:rounded-md uppercase tracking-widest z-10 shadow-sm"><?= $p['badge_text'] ?></span>
                                 <?php endif; ?>
-                                <img src="<?= $p['thumb'] ?? 'https://via.placeholder.com/400x500' ?>" alt="<?= htmlspecialchars($p['name']) ?>" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700">
+                                <img src="uploads/products/<?= $p['thumb'] ?? 'https://via.placeholder.com/400x500' ?>" alt="<?= htmlspecialchars($p['name']) ?>" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700">
                             </a>
                             <div class="p-4 sm:p-5 flex flex-col flex-1">
                                 <div class="flex items-center gap-1.5 mb-2">
