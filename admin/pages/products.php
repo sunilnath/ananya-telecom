@@ -80,78 +80,131 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save_product'])) {
     $is_featured = isset($_POST['is_featured']) ? 1 : 0;
     $status = $_POST['status'];
     
-    $check_sql = ($id > 0) ? "SELECT id FROM products WHERE slug = ? AND id != ?" : "SELECT id FROM products WHERE slug = ?";
-    $check_stmt = $conn->prepare($check_sql);
-    if ($id > 0) { $check_stmt->bind_param("si", $slug, $id); } else { $check_stmt->bind_param("s", $slug); }
-    $check_stmt->execute();
-    
-    if ($check_stmt->get_result()->num_rows > 0) {
-        $error = "Error: Slug '/$slug' already exists.";
-    } else {
-        $conn->begin_transaction();
-        try {
-            if ($id > 0) {
-                $sql = "UPDATE products SET category_id=?, brand_id=?, name=?, slug=?, short_description=?, long_description=?, regular_price=?, sale_price=?, badge_text=?, badge_color=?, is_featured=?, status=? WHERE id=?";
-                $stmt = $conn->prepare($sql);
-                $stmt->bind_param("iissssddssisi", $category_id, $brand_id, $name, $slug, $short_description, $long_description, $regular_price, $sale_price, $badge_text, $badge_color, $is_featured, $status, $id);
-                $product_id = $id;
-            } else {
-                $sql = "INSERT INTO products (category_id, brand_id, name, slug, short_description, long_description, regular_price, sale_price, badge_text, badge_color, is_featured, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-                $stmt = $conn->prepare($sql);
-                $stmt->bind_param("iissssddssis", $category_id, $brand_id, $name, $slug, $short_description, $long_description, $regular_price, $sale_price, $badge_text, $badge_color, $is_featured, $status);
-            }
+    // 1. Backend Validation for Pricing
+    if ($sale_price !== NULL && $sale_price > $regular_price) {
+        $error = "Error: Sale price cannot be greater than regular price.";
+    }
 
-            if ($stmt->execute()) {
-                if ($id == 0) $product_id = $conn->insert_id;
+    if (empty($error)) {
+        $check_sql = ($id > 0) ? "SELECT id FROM products WHERE slug = ? AND id != ?" : "SELECT id FROM products WHERE slug = ?";
+        $check_stmt = $conn->prepare($check_sql);
+        if ($id > 0) { $check_stmt->bind_param("si", $slug, $id); } else { $check_stmt->bind_param("s", $slug); }
+        $check_stmt->execute();
+        
+        if ($check_stmt->get_result()->num_rows > 0) {
+            $error = "Error: Slug '/$slug' already exists.";
+        } else {
+            $conn->begin_transaction();
+            try {
+                if ($id > 0) {
+                    $sql = "UPDATE products SET category_id=?, brand_id=?, name=?, slug=?, short_description=?, long_description=?, regular_price=?, sale_price=?, badge_text=?, badge_color=?, is_featured=?, status=? WHERE id=?";
+                    $stmt = $conn->prepare($sql);
+                    $stmt->bind_param("iissssddssisi", $category_id, $brand_id, $name, $slug, $short_description, $long_description, $regular_price, $sale_price, $badge_text, $badge_color, $is_featured, $status, $id);
+                    $product_id = $id;
+                } else {
+                    $sql = "INSERT INTO products (category_id, brand_id, name, slug, short_description, long_description, regular_price, sale_price, badge_text, badge_color, is_featured, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                    $stmt = $conn->prepare($sql);
+                    $stmt->bind_param("iissssddssis", $category_id, $brand_id, $name, $slug, $short_description, $long_description, $regular_price, $sale_price, $badge_text, $badge_color, $is_featured, $status);
+                }
 
-                $main_image_url = mysqli_real_escape_string($conn, $_POST['image_url']);
-                if (!empty($_POST['image_base64'])) {
-                    $base64_string = $_POST['image_base64'];
-                    $data = explode(',', $base64_string);
-                    if (isset($data[1])) {
-                        $image_data = base64_decode($data[1]);
-                        $filename = $slug . '-' . time() . '.webp';
-                        if (file_put_contents($upload_dir . $filename, $image_data)) {
-                            $main_image_url = $filename;
+                if ($stmt->execute()) {
+                    if ($id == 0) $product_id = $conn->insert_id;
+
+                    // MULTIPLE IMAGES HANDLING
+                    $existing_images = $_POST['existing_image'] ?? [];
+                    $new_base64_images = $_POST['new_image_base64'] ?? [];
+                    $new_url_images = $_POST['new_image_url'] ?? [];
+                    $image_indices = $_POST['image_index'] ?? [];
+                    $primary_index = $_POST['primary_image'] ?? -1;
+
+                    // Fetch current images to track which ones get deleted
+                    $current_imgs_stmt = $conn->query("SELECT id, image_url FROM product_images WHERE product_id = $product_id");
+                    $current_imgs = [];
+                    while($r = $current_imgs_stmt->fetch_assoc()) {
+                        $current_imgs[$r['id']] = $r['image_url'];
+                    }
+
+                    // Clear existing images in DB
+                    $conn->query("DELETE FROM product_images WHERE product_id = $product_id");
+
+                    $sort_order = 1;
+                    for ($i = 0; $i < count($image_indices); $i++) {
+                        $orig_index = $image_indices[$i];
+                        $is_primary = ($primary_index == $orig_index) ? 1 : 0;
+                        $final_url = "";
+
+                        // Prioritize: 1. Existing, 2. Base64 Upload, 3. New URL
+                        if (!empty($existing_images[$i])) {
+                            $final_url = mysqli_real_escape_string($conn, $existing_images[$i]);
+                            $key = array_search($final_url, $current_imgs);
+                            if ($key !== false) unset($current_imgs[$key]); // Keep this file, remove from deletion queue
+                        } elseif (!empty($new_base64_images[$i])) {
+                            $base64_string = $new_base64_images[$i];
+                            $data = explode(',', $base64_string);
+                            if (isset($data[1])) {
+                                $image_data = base64_decode($data[1]);
+                                $filename = $slug . '-' . time() . '-' . $i . '.webp';
+                                if (file_put_contents($upload_dir . $filename, $image_data)) {
+                                    $final_url = $filename;
+                                }
+                            }
+                        } elseif (!empty($new_url_images[$i])) {
+                            $final_url = mysqli_real_escape_string($conn, $new_url_images[$i]);
+                        }
+
+                        if (!empty($final_url)) {
+                            $conn->query("INSERT INTO product_images (product_id, image_url, is_primary, sort_order) VALUES ($product_id, '$final_url', $is_primary, $sort_order)");
+                            $sort_order++;
+                        }
+                    }
+
+                    // Ensure at least one primary image exists if images exist
+                    $check_prim = $conn->query("SELECT id FROM product_images WHERE product_id = $product_id AND is_primary = 1");
+                    if($check_prim->num_rows == 0) {
+                        $conn->query("UPDATE product_images SET is_primary = 1 WHERE product_id = $product_id ORDER BY sort_order LIMIT 1");
+                    }
+
+                    // Update Specifications
+                    $conn->query("DELETE FROM product_specifications WHERE product_id = $product_id");
+                    if (isset($_POST['spec_key']) && is_array($_POST['spec_key'])) {
+                        $spec_stmt = $conn->prepare("INSERT INTO product_specifications (product_id, spec_key, spec_value, sort_order) VALUES (?, ?, ?, ?)");
+                        foreach ($_POST['spec_key'] as $index => $key) {
+                            if (!empty($key)) {
+                                $val = $_POST['spec_value'][$index];
+                                $sort = $index + 1;
+                                $spec_stmt->bind_param("issi", $product_id, $key, $val, $sort);
+                                $spec_stmt->execute();
+                            }
+                        }
+                    }
+
+                    // Update Variants
+                    $conn->query("DELETE FROM product_variants WHERE product_id = $product_id");
+                    if (isset($_POST['variant_name']) && is_array($_POST['variant_name'])) {
+                        $var_stmt = $conn->prepare("INSERT INTO product_variants (product_id, variant_type, variant_name, variant_value, price_adjustment) VALUES (?, ?, ?, ?, ?)");
+                        foreach ($_POST['variant_name'] as $index => $vname) {
+                            if (!empty($vname)) {
+                                $type = $_POST['variant_type'][$index];
+                                $vval = $_POST['variant_value'][$index];
+                                $adj  = floatval($_POST['variant_adj'][$index]);
+                                $var_stmt->bind_param("isssd", $product_id, $type, $vname, $vval, $adj);
+                                $var_stmt->execute();
+                            }
+                        }
+                    }
+                    
+                    $conn->commit();
+                    $message = "Product saved successfully!";
+
+                    // Cleanup physical files that were removed from the product
+                    foreach ($current_imgs as $removed_img) {
+                        if (!filter_var($removed_img, FILTER_VALIDATE_URL) && file_exists($upload_dir . $removed_img)) {
+                            unlink($upload_dir . $removed_img);
                         }
                     }
                 }
-                
-                if (!empty($main_image_url)) {
-                    $conn->query("UPDATE product_images SET is_primary = 0 WHERE product_id = $product_id");
-                    $conn->query("INSERT INTO product_images (product_id, image_url, is_primary, sort_order) VALUES ($product_id, '$main_image_url', 1, 1)");
-                }
-
-                $conn->query("DELETE FROM product_specifications WHERE product_id = $product_id");
-                if (isset($_POST['spec_key']) && is_array($_POST['spec_key'])) {
-                    $spec_stmt = $conn->prepare("INSERT INTO product_specifications (product_id, spec_key, spec_value, sort_order) VALUES (?, ?, ?, ?)");
-                    foreach ($_POST['spec_key'] as $index => $key) {
-                        if (!empty($key)) {
-                            $val = $_POST['spec_value'][$index];
-                            $sort = $index + 1;
-                            $spec_stmt->bind_param("issi", $product_id, $key, $val, $sort);
-                            $spec_stmt->execute();
-                        }
-                    }
-                }
-
-                $conn->query("DELETE FROM product_variants WHERE product_id = $product_id");
-                if (isset($_POST['variant_name']) && is_array($_POST['variant_name'])) {
-                    $var_stmt = $conn->prepare("INSERT INTO product_variants (product_id, variant_type, variant_name, variant_value, price_adjustment) VALUES (?, ?, ?, ?, ?)");
-                    foreach ($_POST['variant_name'] as $index => $vname) {
-                        if (!empty($vname)) {
-                            $type = $_POST['variant_type'][$index];
-                            $vval = $_POST['variant_value'][$index];
-                            $adj  = floatval($_POST['variant_adj'][$index]);
-                            $var_stmt->bind_param("isssd", $product_id, $type, $vname, $vval, $adj);
-                            $var_stmt->execute();
-                        }
-                    }
-                }
-                $conn->commit();
-                $message = "Product saved successfully!";
-            }
-        } catch (Exception $e) { $conn->rollback(); $error = "System Error: " . $e->getMessage(); }
+            } catch (Exception $e) { $conn->rollback(); $error = "System Error: " . $e->getMessage(); }
+        }
     }
 }
 
@@ -160,7 +213,7 @@ $brands_list = $conn->query("SELECT id, name FROM brands ORDER BY name ASC");
 
 $products = $conn->query("
     SELECT p.*, c.name as category_name, b.name as brand_name,
-    (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC LIMIT 1) as main_image
+    (SELECT image_url FROM product_images WHERE product_id = p.id ORDER BY is_primary DESC, sort_order ASC LIMIT 1) as main_image
     FROM products p 
     LEFT JOIN categories c ON p.category_id = c.id 
     LEFT JOIN brands b ON p.brand_id = b.id 
@@ -194,6 +247,12 @@ $products = $conn->query("
             <div class="bg-emerald-50 border border-emerald-100 text-emerald-600 px-6 py-4 rounded-[1.5rem] flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
                 <span class="font-bold text-sm"><?php echo $message; ?></span>
+            </div>
+        <?php endif; ?>
+        <?php if($error): ?>
+            <div class="bg-rose-50 border border-rose-100 text-rose-600 px-6 py-4 rounded-[1.5rem] flex items-center gap-3 animate-in fade-in slide-in-from-top-4 duration-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="font-bold text-sm"><?php echo $error; ?></span>
             </div>
         <?php endif; ?>
 
@@ -290,10 +349,14 @@ $products = $conn->query("
                                     <div class="flex items-center justify-end gap-1 sm:gap-2">
                                         <?php 
                                             $pid = $row['id'];
+                                            // Fetch all sub-details for the edit JSON
                                             $s_query = $conn->query("SELECT spec_key, spec_value FROM product_specifications WHERE product_id = $pid ORDER BY sort_order");
                                             $v_query = $conn->query("SELECT variant_type, variant_name, variant_value, price_adjustment FROM product_variants WHERE product_id = $pid");
+                                            $i_query = $conn->query("SELECT image_url, is_primary FROM product_images WHERE product_id = $pid ORDER BY sort_order");
+                                            
                                             $row['specs'] = $s_query->fetch_all(MYSQLI_ASSOC);
                                             $row['variants'] = $v_query->fetch_all(MYSQLI_ASSOC);
+                                            $row['images'] = $i_query->fetch_all(MYSQLI_ASSOC);
                                         ?>
                                         <button onclick='editProduct(<?php echo htmlspecialchars(json_encode($row), ENT_QUOTES, 'UTF-8'); ?>)' class="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
@@ -330,7 +393,7 @@ $products = $conn->query("
             <div id="slideOverBg" onclick="closeSlideOver()" class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-500 opacity-0"></div>
             <div class="fixed inset-y-0 right-0 flex max-w-full lg:pl-10">
                 <div id="slideOverContent" class="w-screen max-w-2xl translate-x-full transition-transform duration-500">
-                    <form method="POST" id="productForm" class="flex h-full flex-col bg-white shadow-2xl">
+                    <form method="POST" id="productForm" class="flex h-full flex-col bg-white shadow-2xl" onsubmit="return validateForm()">
                         <div class="flex-1 overflow-y-auto px-4 sm:px-8 py-8 custom-scrollbar">
                             <div class="flex items-start justify-between mb-8">
                                 <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" id="formTitle">Add New Product</h2>
@@ -340,7 +403,6 @@ $products = $conn->query("
                             </div>
 
                             <input type="hidden" name="id" id="p_id">
-                            <input type="hidden" name="image_base64" id="p_image_base64">
                             
                             <div class="space-y-8">
                                 <!-- Basic Info -->
@@ -382,8 +444,26 @@ $products = $conn->query("
                                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <input type="text" name="badge_text" id="p_badge" placeholder="Badge Text (e.g. New Launch)" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-bold focus:bg-white transition-all outline-none">
                                         <div class="relative">
-                                            <input type="text" name="badge_color" id="p_badge_color" placeholder="Badge Color (e.g. bg-blue-600)" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-bold focus:bg-white transition-all outline-none">
-                                            <p class="text-[8px] text-slate-400 font-bold mt-1 uppercase tracking-tighter">e.g. bg-blue-600, bg-emerald-600, bg-rose-500</p>
+                                            <select name="badge_color" id="p_badge_color" class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-bold focus:bg-white transition-all outline-none">
+                                                <option value="">No Color (Default)</option>
+                                                <option value="bg-slate-500">Gray</option>
+                                                <option value="bg-red-500">Red</option>
+                                                <option value="bg-orange-500">Orange</option>
+                                                <option value="bg-amber-500">Amber</option>
+                                                <option value="bg-yellow-500">Yellow</option>
+                                                <option value="bg-lime-500">Lime</option>
+                                                <option value="bg-green-500">Green</option>
+                                                <option value="bg-emerald-500">Emerald</option>
+                                                <option value="bg-teal-500">Teal</option>
+                                                <option value="bg-cyan-500">Cyan</option>
+                                                <option value="bg-blue-500">Blue</option>
+                                                <option value="bg-indigo-500">Indigo</option>
+                                                <option value="bg-violet-500">Violet</option>
+                                                <option value="bg-purple-500">Purple</option>
+                                                <option value="bg-pink-500">Pink</option>
+                                                <option value="bg-rose-500">Rose</option>
+                                            </select>
+                                            <p class="text-[8px] text-slate-400 font-bold mt-1 uppercase tracking-tighter">Select a badge color</p>
                                         </div>
                                     </div>
                                 </section>
@@ -407,22 +487,26 @@ $products = $conn->query("
                                     </div>
                                 </section>
 
-                                <!-- Descriptions -->
+                                <!-- Media & Descriptions -->
                                 <section>
                                     <p class="text-[10px] font-black text-blue-600 uppercase tracking-[0.2em] mb-4">4. Media & Descriptions</p>
                                     <textarea name="short_description" id="p_short_desc" rows="2" placeholder="Enter a short, catchy one-liner..." class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-bold focus:bg-white transition-all outline-none mb-4"></textarea>
                                     <textarea name="long_description" id="p_long_desc" rows="6" placeholder="Detailed marketing content (HTML supported)..." class="w-full bg-slate-50 border border-slate-100 rounded-2xl px-4 py-3 text-sm font-bold focus:bg-white transition-all outline-none font-mono text-xs mb-4"></textarea>
-                                    <div class="bg-slate-50/50 p-5 rounded-3xl border border-dashed border-slate-200">
-                                        <div class="flex flex-col sm:flex-row items-center gap-4 mb-5">
-                                            <img id="imagePreview" src="https://placehold.co/200x200?text=Preview" class="w-24 h-24 rounded-2xl bg-white border border-slate-200 shadow-sm object-cover">
-                                            <div class="flex-1 text-center sm:text-left">
-                                                <p id="uploadStatus" class="text-[10px] font-bold text-slate-400 uppercase mb-2">WebP compression active</p>
-                                                <input type="file" id="imageUpload" accept="image/*" class="hidden">
-                                                <button type="button" onclick="document.getElementById('imageUpload').click()" class="bg-white border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-black shadow-sm hover:bg-slate-50 transition-all">Choose File</button>
+                                    
+                                    <!-- Multiple Images Section -->
+                                    <div class="mb-4 bg-slate-50/50 p-5 rounded-3xl border border-dashed border-slate-200">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div>
+                                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Product Images</label>
+                                                <p class="text-[9px] text-slate-400 font-semibold ml-1">Select the radio button to set the Primary Image.</p>
                                             </div>
+                                            <button type="button" onclick="addImageBox()" class="bg-white border border-slate-200 text-blue-600 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase hover:bg-slate-50 transition-all shadow-sm">+ Add Image</button>
                                         </div>
-                                        <input type="url" name="image_url" id="p_image_url" placeholder="Or paste Image URL..." oninput="updatePreviewFromUrl(this.value)" class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 text-sm font-medium focus:border-blue-500 transition-all outline-none">
+                                        <div id="imagesContainer" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                                            <!-- Dynamic Image Blocks will go here -->
+                                        </div>
                                     </div>
+
                                 </section>
 
                                 <div class="flex flex-col sm:flex-row items-center gap-6 p-4 bg-slate-50 rounded-2xl">
@@ -453,12 +537,111 @@ $products = $conn->query("
     const slideOver = document.getElementById('slideOver');
     const slideOverBg = document.getElementById('slideOverBg');
     const slideOverContent = document.getElementById('slideOverContent');
-    const imageUpload = document.getElementById('imageUpload');
-    const imagePreview = document.getElementById('imagePreview');
-    const base64Input = document.getElementById('p_image_base64');
-    const urlInput = document.getElementById('p_image_url');
     const specsContainer = document.getElementById('specsContainer');
     const variantsContainer = document.getElementById('variantsContainer');
+    const imagesContainer = document.getElementById('imagesContainer');
+    let imageIndexCounter = 0;
+
+    function addImageBox(imgVal = '', type = 'empty', isPrimary = false) {
+        const div = document.createElement('div');
+        const currentIndex = imageIndexCounter++;
+        div.className = "flex flex-col gap-3 p-3 bg-white border border-slate-200 rounded-2xl relative shadow-sm image-box-item";
+
+        let displayPath = 'https://placehold.co/200x200?text=Upload';
+        let existingVal = '';
+        let urlVal = '';
+
+        if (type === 'existing') {
+            existingVal = imgVal;
+            displayPath = imgVal.startsWith('http') ? imgVal : '../uploads/products/' + imgVal;
+        } else if (type === 'url') {
+            urlVal = imgVal;
+            displayPath = imgVal;
+        }
+
+        // The first image added will be marked as primary by default if no other is checked
+        let shouldCheck = isPrimary || (imagesContainer.children.length === 0);
+
+        div.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+                <label class="flex items-center gap-2 cursor-pointer bg-slate-50 px-2 py-1 rounded-lg border border-slate-100">
+                    <input type="radio" name="primary_image" value="${currentIndex}" ${shouldCheck ? 'checked' : ''} class="w-3.5 h-3.5 text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest mt-0.5">Primary</span>
+                </label>
+                <button type="button" onclick="this.closest('.image-box-item').remove()" class="text-red-400 hover:text-red-600 p-1 bg-red-50 hover:bg-red-100 rounded-lg transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+            </div>
+            <div class="flex flex-col items-center gap-2">
+                <img src="${displayPath}" class="w-full h-24 object-cover rounded-xl bg-slate-50 border border-slate-100 preview-img">
+                <p class="upload-status text-[8px] font-bold ${type === 'existing' ? 'text-emerald-500' : 'text-slate-400'} uppercase tracking-wider text-center h-3 w-full truncate">
+                    ${type === 'existing' ? 'Saved' : 'Awaiting'}
+                </p>
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(this, ${currentIndex})">
+                <button type="button" onclick="this.previousElementSibling.click()" class="w-full bg-slate-100 text-slate-600 py-1.5 rounded-xl text-[10px] font-black uppercase hover:bg-slate-200 transition-all border border-slate-200">Select File</button>
+            </div>
+            <div class="mt-1">
+                <input type="hidden" name="existing_image[]" value="${existingVal}">
+                <input type="hidden" name="new_image_base64[]" id="base64_${currentIndex}">
+                <input type="hidden" name="image_index[]" value="${currentIndex}">
+                <input type="url" name="new_image_url[]" value="${urlVal}" placeholder="Or paste URL here..." oninput="updateBoxPreview(this, ${currentIndex})" class="w-full bg-slate-50 border border-slate-100 rounded-xl px-2.5 py-1.5 text-[9px] font-bold outline-none focus:bg-white focus:border-blue-500">
+            </div>
+        `;
+        imagesContainer.appendChild(div);
+    }
+
+    async function handleImageUpload(input, index) {
+        const box = input.closest('.image-box-item');
+        const statusEl = box.querySelector('.upload-status');
+        const previewEl = box.querySelector('.preview-img');
+        const base64Input = document.getElementById('base64_' + index);
+        const urlInput = box.querySelector('input[type="url"]');
+        const existingInput = box.querySelector('input[name="existing_image[]"]');
+
+        const file = input.files[0];
+        if (!file) return;
+
+        statusEl.innerText = 'Compressing...';
+        statusEl.className = "upload-status text-[8px] font-bold text-blue-500 uppercase tracking-wider text-center h-3 w-full truncate";
+        
+        const options = { maxSizeMB: 0.3, maxWidthOrHeight: 1000, useWebWorker: true, fileType: 'image/webp' };
+        try {
+            const compressedFile = await imageCompression(file, options);
+            const reader = new FileReader();
+            reader.readAsDataURL(compressedFile);
+            reader.onloadend = () => {
+                base64Input.value = reader.result;
+                previewEl.src = reader.result;
+                urlInput.value = ''; 
+                existingInput.value = ''; 
+                statusEl.innerText = 'WebP Ready';
+                statusEl.className = "upload-status text-[8px] font-bold text-emerald-500 uppercase tracking-wider text-center h-3 w-full truncate";
+            };
+        } catch (error) { 
+            statusEl.innerText = 'Error'; 
+            statusEl.className = "upload-status text-[8px] font-bold text-red-500 uppercase tracking-wider text-center h-3 w-full truncate";
+        }
+    }
+
+    function updateBoxPreview(input, index) {
+        const box = input.closest('.image-box-item');
+        const previewEl = box.querySelector('.preview-img');
+        const base64Input = document.getElementById('base64_' + index);
+        const existingInput = box.querySelector('input[name="existing_image[]"]');
+        const statusEl = box.querySelector('.upload-status');
+
+        if(input.value) {
+            previewEl.src = input.value;
+            base64Input.value = ''; 
+            existingInput.value = ''; 
+            statusEl.innerText = 'Using URL';
+            statusEl.className = "upload-status text-[8px] font-bold text-purple-500 uppercase tracking-wider text-center h-3 w-full truncate";
+        } else {
+            previewEl.src = 'https://placehold.co/200x200?text=Upload';
+            statusEl.innerText = 'Empty';
+            statusEl.className = "upload-status text-[8px] font-bold text-slate-400 uppercase tracking-wider text-center h-3 w-full truncate";
+        }
+    }
 
     function addSpecRow(key = '', value = '') {
         const div = document.createElement('div');
@@ -504,13 +687,28 @@ $products = $conn->query("
         if (select.value === 'color') { picker.classList.remove('hidden'); } else { picker.classList.add('hidden'); }
     }
 
+    // 2. Frontend Validation for Pricing
+    function validateForm() {
+        const regPrice = parseFloat(document.getElementById('p_price').value);
+        const salePrice = parseFloat(document.getElementById('p_sale_price').value);
+        
+        if (!isNaN(salePrice) && salePrice > regPrice) {
+            alert("Error: Sale Price cannot be greater than Regular Price.");
+            return false;
+        }
+        return true;
+    }
+
     function openSlideOver() {
         document.getElementById('productForm').reset();
         document.getElementById('p_id').value = '';
         specsContainer.innerHTML = '';
         variantsContainer.innerHTML = '';
-        imagePreview.src = 'https://placehold.co/200x200?text=Preview';
-        base64Input.value = '';
+        
+        imagesContainer.innerHTML = '';
+        imageIndexCounter = 0;
+        addImageBox(); // Add 1 empty image slot by default
+
         document.getElementById('formTitle').innerText = 'Add New Product';
         slideOver.classList.remove('hidden');
         setTimeout(() => { slideOverBg.classList.remove('opacity-0'); slideOverContent.classList.remove('translate-x-full'); }, 10);
@@ -548,15 +746,16 @@ $products = $conn->query("
         document.getElementById('p_featured').checked = data.is_featured == 1;
         document.getElementById('p_status').value = data.status;
         
-        const imgRaw = data.main_image || '';
-        let displayPath = 'https://placehold.co/200x200?text=No+Image';
-        if (imgRaw.startsWith('http')) {
-            displayPath = imgRaw;
-            urlInput.value = imgRaw;
-        } else if (imgRaw !== '') {
-            displayPath = '../uploads/products/' + imgRaw;
+        // Populate Images
+        imagesContainer.innerHTML = '';
+        imageIndexCounter = 0;
+        if (data.images && data.images.length > 0) {
+            data.images.forEach(img => {
+                addImageBox(img.image_url, 'existing', img.is_primary == 1);
+            });
+        } else {
+            addImageBox(); // Fallback empty slot
         }
-        imagePreview.src = displayPath;
 
         if (data.specs) data.specs.forEach(s => addSpecRow(s.spec_key, s.spec_value));
         if (data.variants) data.variants.forEach(v => addVariantRow(v.variant_type, v.variant_name, v.variant_value, v.price_adjustment));
@@ -566,28 +765,6 @@ $products = $conn->query("
         const slug = text.toLowerCase().replace(/[^\w ]+/g, '').replace(/ +/g, '-');
         document.getElementById('p_slug').value = slug;
     }
-
-    function updatePreviewFromUrl(url) {
-        if(url) { imagePreview.src = url; base64Input.value = ''; document.getElementById('uploadStatus').innerText = 'Using Remote URL'; }
-    }
-
-    imageUpload.addEventListener('change', async (event) => {
-        const file = event.target.files[0];
-        if (!file) return;
-        document.getElementById('uploadStatus').innerText = 'Compressing...';
-        const options = { maxSizeMB: 0.3, maxWidthOrHeight: 1000, useWebWorker: true, fileType: 'image/webp' };
-        try {
-            const compressedFile = await imageCompression(file, options);
-            const reader = new FileReader();
-            reader.readAsDataURL(compressedFile);
-            reader.onloadend = () => {
-                base64Input.value = reader.result;
-                imagePreview.src = reader.result;
-                urlInput.value = '';
-                document.getElementById('uploadStatus').innerText = 'WebP Ready';
-            };
-        } catch (error) { document.getElementById('uploadStatus').innerText = 'Error'; }
-    });
 </script>
 
 <style>

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Mar 24, 2026 at 01:32 PM
+-- Generation Time: Mar 25, 2026 at 01:08 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -45,7 +45,7 @@ CREATE TABLE `about_settings` (
 --
 
 INSERT INTO `about_settings` (`id`, `hero_title`, `hero_highlight`, `hero_desc`, `story_image`, `story_badge`, `story_title`, `story_highlight`, `story_p1`, `story_p2`) VALUES
-(1, 'Building Khusrupur\\\'s', 'Tech Hub.', 'Since 2012, Ananya Telecom has been more than just a mobile store. We are a destination for technology enthusiasts and everyday users alike.', 'https://images.unsplash.com/photo-1556656793-08538906a9f8?auto=format&fit=crop&q=80&w=1000', 'Est. 2012', 'A Vision for', 'Better Tech.', 'Before Ananya Telecom, buying a premium smartphone meant traveling to the big city. We changed that. We brought the latest flagships, the authentic accessories, and the brand-level showroom experience right to the heart of Khusrupur.', 'Our philosophy is simple: Treat every customer like family, offer only 100% genuine products, and provide after-sales support that big online retailers simply cannot match.');
+(1, 'Building Khusrupur\\\\\\\'s', 'Tech Hub.', 'Since 2012, Ananya Telecom has been more than just a mobile store. We are a destination for technology enthusiasts and everyday users alike.', 'story-1774437943.webp', 'Est. 2012', 'A Vision for', 'Better Tech.', 'Before Ananya Telecom, buying a premium smartphone meant traveling to the big city. We changed that. We brought the latest flagships, the authentic accessories, and the brand-level showroom experience right to the heart of Khusrupur.', 'Our philosophy is simple: Treat every customer like family, offer only 100% genuine products, and provide after-sales support that big online retailers simply cannot match.');
 
 -- --------------------------------------------------------
 
@@ -114,7 +114,8 @@ CREATE TABLE `brands` (
 --
 
 INSERT INTO `brands` (`id`, `name`, `slug`, `image_url`, `hover_color`, `sort_order`, `status`) VALUES
-(8, 'Samsung', 'samsung', 'samsung-1774330304.webp', 'text-blue-500', 0, 'active');
+(8, 'Samsung', 'samsung', 'samsung-1774330304.webp', 'text-blue-500', 0, 'active'),
+(9, 'Apple', 'apple', 'apple-1774435468.webp', 'text-blue-500', 0, 'active');
 
 -- --------------------------------------------------------
 
@@ -132,7 +133,8 @@ CREATE TABLE `brand_category_relation` (
 --
 
 INSERT INTO `brand_category_relation` (`brand_id`, `category_id`) VALUES
-(8, 14);
+(8, 14),
+(9, 14);
 
 -- --------------------------------------------------------
 
@@ -236,6 +238,13 @@ CREATE TABLE `gallery_items` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `gallery_items`
+--
+
+INSERT INTO `gallery_items` (`id`, `title`, `image_url`, `category`, `sort_order`, `created_at`) VALUES
+(10, 'Shop', 'gallery-1774438172.webp', 'store', 1, '2026-03-25 11:29:32');
+
 -- --------------------------------------------------------
 
 --
@@ -307,7 +316,7 @@ CREATE TABLE `home_settings` (
 --
 
 INSERT INTO `home_settings` (`id`, `hero_badge`, `hero_title_1`, `hero_title_highlight`, `hero_desc`, `hero_image`, `testimonial_quote`, `testimonial_initials`, `testimonial_name`, `testimonial_role`) VALUES
-(1, 'New Arrivals 2026', 'Ananya Telecom', 'Premium Mobiles.', 'Discover the latest smartphones, smartwatches, and premium accessories at unbeatable prices. Upgrade your tech lifestyle today.', 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&q=80&w=800', 'Excellent service! Bought an iPhone 15 and got the best price in the market. The staff was very helpful in transferring my data.', 'RS', 'Rahul Sharma', 'Verified Buyer');
+(1, 'New Arrivals 2026', 'Ananya Telecom', 'Premium Mobiles.', 'Discover the latest smartphones, smartwatches, and premium accessories at unbeatable prices. Upgrade your tech lifestyle today.', 'hero-1774438716.webp', 'Excellent service! Bought an iPhone 15 and got the best price in the market. The staff was very helpful in transferring my data.', 'RS', 'Rahul Sharma', 'Verified Buyer');
 
 -- --------------------------------------------------------
 
@@ -355,7 +364,7 @@ CREATE TABLE `mega_menu_products` (
 --
 
 INSERT INTO `mega_menu_products` (`id`, `title`, `subtitle`, `image_url`, `product_url`, `sort_order`) VALUES
-(1, 'iPhone 16 Pro', '₹55,000', 'https://images.unsplash.com/photo-1605236453806-6ff36851218e?auto=format&fit=crop&q=80&w=400', '/product/iphone-16-pro', 1),
+(1, 'iPhone 16 Pro', '₹55,000', 'featured-1774438946.webp', '/product/iphone-16-pro', 1),
 (2, 'Nothing Phone', '₹35,000', 'https://images.unsplash.com/photo-1580910051074-3eb694886505?auto=format&fit=crop&q=80&w=400', '/product/nothing-phone', 2),
 (3, 'Vivo U20', '₹10,000', 'https://images.unsplash.com/photo-1599950753725-ea5d8aba0d29?auto=format&fit=crop&q=80&w=400', '/product/vivo-u20', 3);
 
@@ -421,6 +430,15 @@ CREATE TABLE `orders` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `orders`
+--
+
+INSERT INTO `orders` (`id`, `user_id`, `address_id`, `total_amount`, `status`, `payment_method`, `created_at`) VALUES
+(12, 4, 5, 98699.00, 'Pending', 'Cash on Delivery', '2026-03-25 10:35:52'),
+(13, 4, 5, 53699.00, 'Pending', 'Cash on Delivery', '2026-03-25 10:41:05'),
+(14, 4, 5, 159999.00, 'Pending', 'Cash on Delivery', '2026-03-25 11:53:24');
+
 -- --------------------------------------------------------
 
 --
@@ -435,6 +453,15 @@ CREATE TABLE `order_items` (
   `quantity` int(11) NOT NULL DEFAULT 1,
   `price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `order_items`
+--
+
+INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `variant_info`, `quantity`, `price`) VALUES
+(14, 12, 9, 'Amber Yellow - 512GB/12GB', 1, 98699.00),
+(15, 13, 9, 'Onyx Black - 512GB/12GB', 1, 53699.00),
+(16, 14, 10, 'Black - 512GB/12GB', 1, 159999.00);
 
 -- --------------------------------------------------------
 
@@ -490,7 +517,8 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `category_id`, `brand_id`, `name`, `slug`, `short_description`, `long_description`, `regular_price`, `sale_price`, `badge_text`, `badge_color`, `rating`, `reviews_count`, `is_featured`, `status`, `created_at`) VALUES
-(9, 14, 8, 'Samsung Galaxy S24 Snapdragon 5G (Onyx Black, 256 GB) (8 GB RAM)', 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram', 'Samsung Galaxy S24 5G (8GB/256GB):A compact, premium flagship powered by the Snapdragon 8 Gen 3, featuring a stunning 120Hz AMOLED display and a pro-grade 50MP AI camera.', 'Samsung Galaxy S24 5G (Snapdragon Edition) – Amber Yellow\\r\\n<p>\\r\\nElevate your mobile experience with the <strong>Samsung Galaxy S24 5G</strong>, a compact powerhouse that refuses to compromise on performance. Featuring the elite <strong>Snapdragon 8 Gen 3 for Galaxy</strong> processor, this smartphone is engineered for lightning-fast multitasking, high-end gaming, and intelligent AI-driven efficiency. Wrapped in a stunning Amber Yellow finish, it combines a premium aesthetic with industry-leading durability.\\r\\n</p>\\r\\n\\r\\nKey Technical Specifications:\\r\\n<ul>\\r\\n<li><strong>Display:</strong> 15.64 cm (6.2 inch) Full HD+ Dynamic AMOLED 2X with a 120Hz adaptive refresh rate for ultra-smooth visuals even under direct sunlight.</li>\\r\\n<li><strong>Performance:</strong> Powered by the Snapdragon 8 Gen 3 Mobile Platform, paired with 8GB RAM for flagship-level speed.</li>\\r\\n<li><strong>Storage:</strong> 256GB internal memory, providing ample space for high-resolution photos, 4K videos, and heavy applications.</li>\\r\\n<li><strong>Pro-Grade Camera System:</strong>\\r\\n<ul>\\r\\n<li>50MP Main Sensor for crystal-clear detail.</li>\\r\\n<li>12MP Ultra-Wide & Telephoto lenses for versatile photography.</li>\\r\\n<li>12MP Front Camera for high-quality selfies and video calls.</li>\\r\\n</ul>\\r\\n</li>\\r\\n<li><strong>Battery & Charging:</strong> 4000mAh battery optimized for up to 40 hours of talk time, supported by USB-C fast charging.</li>\\r\\n<li><strong>Durability:</strong> IP68 water and dust resistance, ensuring the device survives splashes and environmental exposure.</li>\\r\\n<li><strong>Operating System:</strong> Ships with Android 15, offering the latest security patches and an intuitive user interface.</li>\\r\\n</ul>\\r\\n\\r\\nWhy Choose the Galaxy S24?\\r\\n<p>\\r\\nThe Galaxy S24 stands out as the ultimate <strong>compact flagship</strong>. While most powerful phones are bulky, the S24 fits perfectly in one hand while delivering the same raw power as its larger siblings. With <strong>Galaxy AI</strong> integration, you can enjoy smarter photo editing, real-time translation, and an optimized battery that learns your usage patterns to last all day.\\r\\n</p>\\r\\n\\r\\n<blockquote>\\r\\n<strong>Box Contents:</strong> Handset, Type-C to Type-C USB Cable, SIM Eject Tool, Protective Case, Quick Start Guide, and Warranty Card.\\r\\n</blockquote>', 79990.00, 48699.00, 'New Launch', '', 4.5, 0, 1, 'active', '2026-03-24 12:00:11');
+(9, 14, 8, 'Samsung Galaxy S24 Snapdragon 5G (Onyx Black, 256 GB) (8 GB RAM)', 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram', 'Samsung Galaxy S24 5G (8GB/256GB):A compact, premium flagship powered by the Snapdragon 8 Gen 3, featuring a stunning 120Hz AMOLED display and a pro-grade 50MP AI camera.', 'Samsung Galaxy S24 5G (Snapdragon Edition) – Amber Yellow\\r\\n<p>\\r\\nElevate your mobile experience with the <strong>Samsung Galaxy S24 5G</strong>, a compact powerhouse that refuses to compromise on performance. Featuring the elite <strong>Snapdragon 8 Gen 3 for Galaxy</strong> processor, this smartphone is engineered for lightning-fast multitasking, high-end gaming, and intelligent AI-driven efficiency. Wrapped in a stunning Amber Yellow finish, it combines a premium aesthetic with industry-leading durability.\\r\\n</p>\\r\\n\\r\\nKey Technical Specifications:\\r\\n<ul>\\r\\n<li><strong>Display:</strong> 15.64 cm (6.2 inch) Full HD+ Dynamic AMOLED 2X with a 120Hz adaptive refresh rate for ultra-smooth visuals even under direct sunlight.</li>\\r\\n<li><strong>Performance:</strong> Powered by the Snapdragon 8 Gen 3 Mobile Platform, paired with 8GB RAM for flagship-level speed.</li>\\r\\n<li><strong>Storage:</strong> 256GB internal memory, providing ample space for high-resolution photos, 4K videos, and heavy applications.</li>\\r\\n<li><strong>Pro-Grade Camera System:</strong>\\r\\n<ul>\\r\\n<li>50MP Main Sensor for crystal-clear detail.</li>\\r\\n<li>12MP Ultra-Wide & Telephoto lenses for versatile photography.</li>\\r\\n<li>12MP Front Camera for high-quality selfies and video calls.</li>\\r\\n</ul>\\r\\n</li>\\r\\n<li><strong>Battery & Charging:</strong> 4000mAh battery optimized for up to 40 hours of talk time, supported by USB-C fast charging.</li>\\r\\n<li><strong>Durability:</strong> IP68 water and dust resistance, ensuring the device survives splashes and environmental exposure.</li>\\r\\n<li><strong>Operating System:</strong> Ships with Android 15, offering the latest security patches and an intuitive user interface.</li>\\r\\n</ul>\\r\\n\\r\\nWhy Choose the Galaxy S24?\\r\\n<p>\\r\\nThe Galaxy S24 stands out as the ultimate <strong>compact flagship</strong>. While most powerful phones are bulky, the S24 fits perfectly in one hand while delivering the same raw power as its larger siblings. With <strong>Galaxy AI</strong> integration, you can enjoy smarter photo editing, real-time translation, and an optimized battery that learns your usage patterns to last all day.\\r\\n</p>\\r\\n\\r\\n<blockquote>\\r\\n<strong>Box Contents:</strong> Handset, Type-C to Type-C USB Cable, SIM Eject Tool, Protective Case, Quick Start Guide, and Warranty Card.\\r\\n</blockquote>', 79990.00, 48699.00, 'New Launch', 'bg-indigo-500', 4.5, 0, 1, 'active', '2026-03-24 12:00:11'),
+(10, 14, 9, 'I-Phone 18 Pro Max', 'iphone-18-pro-max', 'iPhone 18 Pro Max. Featuring a stunning edge-to-edge display, ultra-fast performance, and an advanced triple-camera system', '<div class=\\\"product-description\\\">\\r\\n  <h2>iPhone 18 Pro Max – Redefining Innovation</h2>\\r\\n  <p>\\r\\n    Discover the next generation of smartphone technology with the iPhone 18 Pro Max. Designed for those who demand the very best, it combines cutting-edge performance, a stunning display, and a powerful camera system into one premium device.\\r\\n  </p>\\r\\n\\r\\n  <h3>Stunning Display</h3>\\r\\n  <p>\\r\\n    Enjoy an immersive viewing experience with a large, edge-to-edge Super Retina display that delivers vibrant colors, deep blacks, and incredible brightness. Perfect for streaming, gaming, and everyday use.\\r\\n  </p>\\r\\n\\r\\n  <h3>Unmatched Performance</h3>\\r\\n  <p>\\r\\n    Powered by the latest-generation chip, the iPhone 18 Pro Max ensures lightning-fast performance, smooth multitasking, and efficient power usage. Whether you are gaming or working, it keeps up with everything you do.\\r\\n  </p>\\r\\n\\r\\n  <h3>Advanced Camera System</h3>\\r\\n  <p>\\r\\n    Capture professional-quality photos and videos with the advanced triple-camera system. Enhanced low-light performance, improved zoom capabilities, and intelligent AI features make every shot stunning.\\r\\n  </p>\\r\\n\\r\\n  <h3>All-Day Battery Life</h3>\\r\\n  <p>\\r\\n    Stay connected longer with an optimized battery that easily lasts throughout your day. Fast charging and wireless charging support ensure you are always powered up when needed.\\r\\n  </p>\\r\\n\\r\\n  <h3>Premium Design</h3>\\r\\n  <p>\\r\\n    Crafted with high-quality materials, the iPhone 18 Pro Max offers a sleek, durable, and elegant design. It feels as good as it looks, making it the perfect blend of style and strength.\\r\\n  </p>\\r\\n\\r\\n  <h3>Latest iOS Experience</h3>\\r\\n  <p>\\r\\n    Enjoy the newest iOS features, enhanced privacy controls, and seamless integration with the Apple ecosystem for a smarter and more secure user experience.\\r\\n  </p>\\r\\n\\r\\n  <ul>\\r\\n    <li>Large Super Retina display</li>\\r\\n    <li>Next-gen high-performance processor</li>\\r\\n    <li>Pro-level triple camera system</li>\\r\\n    <li>Long-lasting battery with fast charging</li>\\r\\n    <li>Premium build and modern design</li>\\r\\n  </ul>\\r\\n</div>', 160000.00, 159999.00, 'New Launch', 'bg-teal-500', 4.5, 0, 1, 'active', '2026-03-25 10:52:56');
 
 -- --------------------------------------------------------
 
@@ -511,7 +539,10 @@ CREATE TABLE `product_images` (
 --
 
 INSERT INTO `product_images` (`id`, `product_id`, `image_url`, `is_primary`, `sort_order`) VALUES
-(60, 9, 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram-1774353611.webp', 1, 1);
+(88, 10, 'iphone-18-pro-max-1774435976-0.webp', 1, 1),
+(89, 10, 'iphone-18-pro-max-1774435976-1.webp', 0, 2),
+(90, 9, 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram-1774353611.webp', 0, 1),
+(91, 9, 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram-1774433330-1.webp', 1, 2);
 
 -- --------------------------------------------------------
 
@@ -532,10 +563,13 @@ CREATE TABLE `product_specifications` (
 --
 
 INSERT INTO `product_specifications` (`id`, `product_id`, `spec_key`, `spec_value`, `sort_order`) VALUES
-(118, 9, 'Ram', '8 Gb', 1),
-(119, 9, 'Rom', '256 Gb', 2),
-(120, 9, 'CPU Model', 'Snapdragon 8 Gen3', 3),
-(121, 9, 'CPU Speed', '3.39 GHz', 4);
+(172, 10, 'Ram ', '12GB', 1),
+(173, 10, 'Rom', '512GB', 2),
+(174, 10, 'Processor', 'Bionic 90', 3),
+(175, 9, 'Ram', '8 Gb', 1),
+(176, 9, 'Rom', '256 Gb', 2),
+(177, 9, 'CPU Model', 'Snapdragon 8 Gen3', 3),
+(178, 9, 'CPU Speed', '3.39 GHz', 4);
 
 -- --------------------------------------------------------
 
@@ -557,8 +591,14 @@ CREATE TABLE `product_variants` (
 --
 
 INSERT INTO `product_variants` (`id`, `product_id`, `variant_type`, `variant_name`, `variant_value`, `price_adjustment`) VALUES
-(105, 9, 'color', 'Onyx Black', '', 0.00),
-(106, 9, 'color', 'Amber Yellow', '#c2a800', 0.00);
+(157, 10, 'color', 'Bhagva', '#f5b67a', 0.00),
+(158, 10, 'color', 'Black', '#000000', 0.00),
+(159, 10, 'storage', '512GB/12GB', '512GB/12GB', 0.00),
+(160, 10, 'storage', '1TB/24GB', '1TB/24GB', 5000.00),
+(161, 9, 'color', 'Onyx Black', '#000000', 0.00),
+(162, 9, 'color', 'Amber Yellow', '#c2a800', 0.00),
+(163, 9, 'storage', '256GB/8GB', '256GB/8GB', 0.00),
+(164, 9, 'storage', '512GB/12GB', '512GB/12GB', 5000.00);
 
 -- --------------------------------------------------------
 
@@ -633,7 +673,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `full_name`, `email`, `phone`, `alt_phone`, `profile_image`, `password`, `role`, `created_at`) VALUES
-(3, 'Sunil Nath', 'admin@gmail.com', '9664396576', '', '', '$2y$10$IvtE/d8mltegG.s0wN4BauRedImIzUPhXaNR0xXh1uLArBQncMNGm', 'admin', '2026-03-23 12:17:33');
+(3, 'Sunil Nath', 'admin@gmail.com', '9664396576', '', '', '$2y$10$IvtE/d8mltegG.s0wN4BauRedImIzUPhXaNR0xXh1uLArBQncMNGm', 'admin', '2026-03-23 12:17:33'),
+(4, 'Sunil Nath', 'sunilnath327@gmail.com', '96643965766', '', '', '$2y$10$vOk2zJ90jFR3euUyPpmW0ef.He.GQxccsX5uhXnFLbOxsdF/pu91W', 'customer', '2026-03-25 10:31:18');
 
 -- --------------------------------------------------------
 
@@ -656,6 +697,13 @@ CREATE TABLE `user_addresses` (
   `is_default` tinyint(1) DEFAULT 0,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `user_addresses`
+--
+
+INSERT INTO `user_addresses` (`id`, `user_id`, `address_type`, `contact_name`, `contact_phone`, `address_line1`, `address_line2`, `landmark`, `city`, `state`, `pincode`, `is_default`, `created_at`) VALUES
+(5, 4, 'Home', 'Sunil Nath', '9664396576', 'shanti nagar 2nd', '', '', 'Jaipur', 'Rajsthan', '302-18', 1, '2026-03-25 10:33:45');
 
 --
 -- Indexes for dumped tables
@@ -872,7 +920,7 @@ ALTER TABLE `about_values`
 -- AUTO_INCREMENT for table `brands`
 --
 ALTER TABLE `brands`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `callback_requests`
@@ -902,7 +950,7 @@ ALTER TABLE `footer_links`
 -- AUTO_INCREMENT for table `gallery_items`
 --
 ALTER TABLE `gallery_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `gallery_settings`
@@ -950,13 +998,13 @@ ALTER TABLE `newsletter_subscriptions`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `privacy_policy`
@@ -968,25 +1016,25 @@ ALTER TABLE `privacy_policy`
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
 
 --
 -- AUTO_INCREMENT for table `product_images`
 --
 ALTER TABLE `product_images`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=92;
 
 --
 -- AUTO_INCREMENT for table `product_specifications`
 --
 ALTER TABLE `product_specifications`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=122;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=179;
 
 --
 -- AUTO_INCREMENT for table `product_variants`
 --
 ALTER TABLE `product_variants`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=107;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=165;
 
 --
 -- AUTO_INCREMENT for table `social_links`
@@ -998,13 +1046,13 @@ ALTER TABLE `social_links`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `user_addresses`
 --
 ALTER TABLE `user_addresses`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- Constraints for dumped tables

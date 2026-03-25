@@ -169,8 +169,24 @@ if (!$is_ajax) {
                                     <?php if($p['badge_text']): ?>
                                         <span class="absolute top-3 left-3 sm:top-4 sm:left-4 <?= $p['badge_color'] ?> text-white text-[7px] sm:text-[9px] font-black px-2 py-1 sm:px-2.5 sm:py-1 rounded sm:rounded-md uppercase tracking-widest z-10 shadow-sm"><?= $p['badge_text'] ?></span>
                                     <?php endif; ?>
-                                    <img src="<?= $p['thumb'] ?? 'https://via.placeholder.com/400x500' ?>" alt="<?= htmlspecialchars($p['name']) ?>" class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-out">
-                                </a>
+<?php
+// Step 1: Image path ko securely set karte hain
+$prod_img_src = 'https://via.placeholder.com/400x500'; // Default fallback image
+
+if (!empty($p['thumb'])) {
+    // Agar image mein pehle se 'http' hai (jaise external link), toh direct use karein
+    if (strpos($p['thumb'], 'http') === 0) {
+        $prod_img_src = $p['thumb'];
+    } else {
+        // Warna local server ka path add karein
+        $prod_img_src = 'uploads/products/' . $p['thumb'];
+    }
+}
+?>
+
+<img src="<?= htmlspecialchars($prod_img_src) ?>" 
+     alt="<?= htmlspecialchars($p['name'] ?? 'Product') ?>" 
+     class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-out">                                </a>
 
                                 <div class="p-4 sm:p-5 flex flex-col flex-1">
                                     <div class="flex items-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">

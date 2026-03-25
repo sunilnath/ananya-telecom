@@ -183,7 +183,7 @@ include '../includes/nav.php';
                             
                             <!-- Product Image -->
                             <a href="<?= SITE_LINK ?>/product/<?= $item['slug'] ?>" class="w-24 h-24 sm:w-32 sm:h-32 bg-slate-50 rounded-2xl p-2 shrink-0 border border-slate-100 flex items-center justify-center">
-                                <img src="<?= htmlspecialchars($item['thumb']) ?>" class="max-w-full max-h-full object-contain mix-blend-multiply" alt="<?= htmlspecialchars($item['name']) ?>">
+                                <img src="uploads/products/<?= htmlspecialchars($item['thumb']) ?>" class="max-w-full max-h-full object-contain mix-blend-multiply" alt="<?= htmlspecialchars($item['name']) ?>">
                             </a>
 
                             <!-- Product Details -->

@@ -315,7 +315,7 @@ include '../includes/nav.php';
                         <?php foreach($checkout_items as $item): ?>
                         <div class="flex gap-4 items-center">
                             <div class="w-16 h-16 sm:w-20 sm:h-20 bg-slate-50 rounded-xl p-2 shrink-0 border border-slate-100">
-                                <img src="<?= htmlspecialchars($item['thumb']) ?>" class="w-full h-full object-contain mix-blend-multiply">
+                                <img src="uploads/products/<?= htmlspecialchars($item['thumb']) ?>" class="w-full h-full object-contain mix-blend-multiply">
                             </div>
                             <div class="flex-1 overflow-hidden">
                                 <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1 truncate"><?= htmlspecialchars($item['brand']) ?></p>

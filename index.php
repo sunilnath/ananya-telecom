@@ -129,8 +129,12 @@ $display_phone = $settings['contact_phone'] ?? '+91 77799 99458';
                 <div class="relative w-full max-w-[320px] sm:max-w-[450px]">
                     <div class="animate-float relative z-10">
                         <div class="rounded-[3rem] sm:rounded-[4rem] overflow-hidden border-[10px] border-white/5 shadow-2xl backdrop-blur-3xl p-1">
-                            <img src="<?= htmlspecialchars($home_data['hero_image'] ?? 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&q=80&w=800') ?>" alt="Hero" class="w-full rounded-[2.5rem] sm:rounded-[3.5rem] object-cover aspect-[4/5]">
-                        </div>
+    
+    <img src="<?= !empty($home_data['hero_image']) ? 'uploads/home/' . htmlspecialchars($home_data['hero_image']) : 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&q=80&w=800' ?>" 
+         alt="Hero" 
+         class="w-full rounded-[2.5rem] sm:rounded-[3.5rem] object-contain aspect-[4/5] bg-slate-900/40">
+         
+</div>
                     </div>
                 </div>
             </div>
@@ -174,7 +178,7 @@ $display_phone = $settings['contact_phone'] ?? '+91 77799 99458';
                 <div class="product-card bg-white p-5 sm:p-7 rounded-[2.5rem] border border-slate-100 flex flex-col reveal" style="transition-delay: <?= $idx * 100 ?>ms;">
                     <a href="<?= SITE_LINK ?>/product/<?= $product['slug'] ?>" class="block">
                         <div class="relative aspect-square rounded-[2rem] overflow-hidden bg-slate-50 mb-6 flex items-center justify-center p-6">
-                            <img src="<?= htmlspecialchars($product['thumb_image'] ?? 'https://via.placeholder.com/400x500') ?>" alt="Product" class="object-contain w-full h-full group-hover:scale-110 transition-all duration-1000 mix-blend-multiply">
+                            <img src="uploads/products/<?= htmlspecialchars($product['thumb_image'] ?? 'https://via.placeholder.com/400x500') ?>" alt="Product" class="object-contain w-full h-full group-hover:scale-110 transition-all duration-1000 mix-blend-multiply">
                             <?php if(!empty($product['badge_text'])): ?>
                                 <span class="absolute top-4 left-4 <?= htmlspecialchars($product['badge_color']) ?> text-white text-[8px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest"><?= htmlspecialchars($product['badge_text']) ?></span>
                             <?php endif; ?>

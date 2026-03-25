@@ -111,7 +111,7 @@ include '../includes/header.php';
 include '../includes/nav.php';
 ?>
 
-<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-preview.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.2/dist/browser-image-compression.js"></script>
 
 <main class="lg:ml-72 min-h-screen flex flex-col transition-all">
     <header class="sticky top-0 z-40 bg-white border-b border-slate-200/60 px-4 sm:px-10 py-3 flex items-center justify-between shadow-sm">

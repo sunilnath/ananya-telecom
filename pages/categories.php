@@ -217,7 +217,7 @@ else {
                             <span class="absolute top-2 left-2 sm:top-3 sm:left-3 <?= htmlspecialchars($p['badge_color'] ?? 'bg-slate-900') ?> text-white text-[7px] sm:text-[9px] font-black px-2 py-1 rounded-md sm:rounded-lg uppercase tracking-widest z-10 shadow-lg"><?= htmlspecialchars($p['badge_text']) ?></span>
                         <?php endif; ?>
                         
-                        <img src="<?= !empty($p['thumb']) ? htmlspecialchars($p['thumb']) : 'https://via.placeholder.com/600x800' ?>" 
+                        <img src="../uploads/products/<?= !empty($p['thumb']) ? htmlspecialchars($p['thumb']) : 'https://via.placeholder.com/600x800' ?>" 
                              alt="<?= htmlspecialchars($p['name']) ?>" 
                              class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-1000 ease-out">
                     </div>
@@ -299,7 +299,7 @@ else {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-8 md:gap-10">
             <?php foreach($all_categories as $cat): ?>
             <a href="<?= SITE_LINK ?>/Category/<?= htmlspecialchars($cat['slug']) ?>" class="group relative overflow-hidden rounded-[2rem] sm:rounded-[3rem] aspect-[1/1] sm:aspect-[4/3] block bg-slate-900 shadow-xl transition-all hover:-translate-y-2">
-                <img src="<?= $cat['image_url'] ?? 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=800' ?>" 
+                <img src="uploads/categories/<?= $cat['image_url'] ?? 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&q=80&w=800' ?>" 
                      alt="<?= htmlspecialchars($cat['name']) ?>" 
                      class="w-full h-full object-cover opacity-60 group-hover:opacity-85 group-hover:scale-110 transition-all duration-1000 ease-out cat-img-mask">
                 

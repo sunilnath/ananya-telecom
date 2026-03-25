@@ -203,9 +203,35 @@ $is_logged_in = isset($_SESSION['user_id']);
                                         $clean_p_url = str_replace('.php', '', $m_prod['product_url']);
                                     ?>
                                     <a href="<?= SITE_LINK ?><?= $clean_p_url ?>" class="group/item block text-center">
-                                        <div class="aspect-[4/5] bg-slate-50 rounded-[1.8rem] mb-4 overflow-hidden border border-slate-100 p-2 shadow-inner">
-                                            <img src="<?= htmlspecialchars($m_prod['image_url']) ?>" class="w-full h-full object-cover rounded-[1.5rem] group-hover/item:scale-110 transition-transform duration-700" alt="Product">
-                                        </div>
+                                        <?php
+// Step 1: Image path ko safely handle karne ke liye logic
+// Step 1: Image path ko safely handle karne ke liye logic
+$menu_img_src = '';
+
+if (!empty($m_prod['image_url'])) {
+    // Check karte hain ki URL pehle se hi 'http' se start hota hai ya nahi
+    if (str_starts_with($m_prod['image_url'], 'http')) {
+        $menu_img_src = $m_prod['image_url'];
+    } else {
+        $menu_img_src = SITE_LINK . '/' . 'uploads/mega-menu/' . $m_prod['image_url'];
+    }
+}
+?>
+
+<div class="aspect-[4/5] bg-slate-50 rounded-[1.8rem] mb-4 overflow-hidden border border-slate-100 p-2 shadow-inner relative flex items-center justify-center">
+    
+    <?php if (!empty($menu_img_src)): ?>
+        <img src="<?= htmlspecialchars($menu_img_src) ?>" 
+             class="w-full h-full object-contain rounded-[1.5rem] group-hover/item:scale-110 transition-transform duration-700" 
+             alt="Product">
+             
+    <?php else: ?>
+        <div class="w-full h-full bg-slate-100 rounded-[1.5rem] flex items-center justify-center">
+            <span class="text-slate-400 text-xs font-medium">No Image</span>
+        </div>
+    <?php endif; ?>
+    
+</div>
                                         <p class="text-[10px] font-black uppercase tracking-widest mb-1 truncate text-slate-900"><?= htmlspecialchars($m_prod['title']) ?></p>
                                         <p class="text-[13px] font-black text-blue-600"><?= htmlspecialchars($m_prod['subtitle']) ?></p>
                                     </a>

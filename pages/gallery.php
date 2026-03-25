@@ -73,28 +73,35 @@ include '../includes/nav.php';
             <?php endforeach; ?>
         </div>
 
-        <!-- Masonry Grid -->
         <div id="gallery-grid" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 sm:gap-6 space-y-4 sm:space-y-6">
-            <?php if (empty($gallery_items)): ?>
-                <div class="col-span-full text-center py-20 text-slate-400 font-bold">No gallery items found.</div>
-            <?php else: foreach($gallery_items as $item): ?>
-                <div class="gallery-item group relative overflow-hidden rounded-[2rem] cursor-pointer break-inside-avoid shadow-sm border border-slate-200/50 bg-white transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/10" 
-                     data-category="<?= htmlspecialchars($item['category']) ?>"
-                     onclick="openGalleryModal('<?= htmlspecialchars($item['image_url']) ?>', '<?= htmlspecialchars($item['title']) ?>', '<?= htmlspecialchars(ucfirst($item['category'])) ?>')">
-                    
-                    <div class="relative overflow-hidden">
-                        <img src="<?= htmlspecialchars($item['image_url']) ?>" alt="<?= htmlspecialchars($item['title']) ?>" class="w-full h-auto object-cover transform group-hover:scale-110 transition-transform duration-1000 ease-out">
-                        <!-- Overlay on Hover -->
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
-                            <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                                <p class="text-blue-400 text-[10px] font-black uppercase tracking-[0.3em] mb-2"><?= htmlspecialchars(ucfirst($item['category'])) ?></p>
-                                <h3 class="text-white text-xl font-bold tracking-tight"><?= htmlspecialchars($item['title']) ?></h3>
-                            </div>
-                        </div>
+    <?php if (empty($gallery_items)): ?>
+        <div class="col-span-full text-center py-20 text-slate-400 font-bold">No gallery items found.</div>
+    <?php else: foreach($gallery_items as $item): ?>
+        <div class="gallery-item group relative overflow-hidden rounded-[2rem] cursor-pointer break-inside-avoid shadow-sm border border-slate-200/50 bg-white transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/10" 
+             data-category="<?= htmlspecialchars($item['category']) ?>"
+             onclick="openGalleryModal('uploads/gallery/<?= htmlspecialchars($item['image_url']) ?>', '<?= htmlspecialchars($item['title']) ?>', '<?= htmlspecialchars(ucfirst($item['category'])) ?>')">
+            
+            <div class="relative overflow-hidden w-full bg-slate-100">
+                <?php if (!empty($item['image_url'])): ?>
+                    <img src="uploads/gallery/<?= htmlspecialchars($item['image_url']) ?>" 
+                         alt="<?= htmlspecialchars($item['title']) ?>" 
+                         class="w-full h-auto object-contain transform group-hover:scale-110 transition-transform duration-1000 ease-out">
+                <?php else: ?>
+                    <div class="w-full aspect-square bg-slate-200 flex items-center justify-center">
+                        <span class="text-slate-400 text-sm">No Image</span>
+                    </div>
+                <?php endif; ?>
+
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8">
+                    <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <p class="text-blue-400 text-[10px] font-black uppercase tracking-[0.3em] mb-2"><?= htmlspecialchars(ucfirst($item['category'])) ?></p>
+                        <h3 class="text-white text-xl font-bold tracking-tight"><?= htmlspecialchars($item['title']) ?></h3>
                     </div>
                 </div>
-            <?php endforeach; endif; ?>
+            </div>
         </div>
+    <?php endforeach; endif; ?>
+</div>
     </div>
 </section>
 

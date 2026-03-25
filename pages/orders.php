@@ -140,7 +140,7 @@ include '../includes/nav.php';
                                 <?php foreach($order['items'] as $item): ?>
                                     <div class="py-4 first:pt-0 last:pb-0 flex gap-4 items-center">
                                         <div class="w-20 h-20 bg-slate-50 rounded-xl border border-slate-100 p-2 shrink-0">
-                                            <img src="<?= !empty($item['image_url']) ? htmlspecialchars($item['image_url']) : 'https://via.placeholder.com/200' ?>" class="w-full h-full object-contain mix-blend-multiply">
+                                            <img src="uploads/products/<?= !empty($item['image_url']) ? htmlspecialchars($item['image_url']) : 'https://via.placeholder.com/200' ?>" class="w-full h-full object-contain mix-blend-multiply">
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <p class="font-black text-slate-900 truncate"><?= htmlspecialchars($item['product_name']) ?></p>

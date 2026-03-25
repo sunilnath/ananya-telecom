@@ -83,14 +83,28 @@ include '../includes/nav.php';
         <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-24">
             <div class="w-full lg:w-1/2 relative group">
                 <div class="absolute -inset-4 sm:-inset-6 bg-slate-100 rounded-[2.5rem] sm:rounded-[3.5rem] transform -rotate-3 group-hover:rotate-0 transition-transform duration-500 ease-in-out -z-10"></div>
-                <div class="aspect-square sm:aspect-[4/3] rounded-[2rem] sm:rounded-[3rem] overflow-hidden relative shadow-2xl">
-                    <img src="<?= htmlspecialchars($about['story_image']) ?>" alt="Store Interior" class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
-                    <div class="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 text-white">
-                        <p class="text-[10px] sm:text-xs font-black uppercase tracking-[0.3em] mb-1 sm:mb-2 text-blue-400"><?= htmlspecialchars($about['story_badge']) ?></p>
-                        <p class="text-2xl sm:text-3xl font-black leading-tight tracking-tighter">The Premium <br>Showroom</p>
-                    </div>
-                </div>
+                <div class="aspect-square sm:aspect-[4/3] rounded-[2rem] sm:rounded-[3rem] overflow-hidden relative shadow-2xl group">
+    
+    <?php if (!empty($about['story_image'])): ?>
+        <img src="uploads/about/<?= htmlspecialchars($about['story_image']) ?>" 
+             alt="Store Interior" 
+             class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700">
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent"></div>
+        
+    <?php else: ?>
+        <div class="w-full h-full bg-slate-800 transform group-hover:scale-105 transition-transform duration-700"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 to-slate-800/50"></div>
+    <?php endif; ?>
+
+    <div class="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 text-white">
+        <p class="text-[10px] sm:text-xs font-black uppercase tracking-[0.3em] mb-1 sm:mb-2 text-blue-400">
+            <?= htmlspecialchars($about['story_badge'] ?? 'Badge') ?>
+        </p>
+        <p class="text-2xl sm:text-3xl font-black leading-tight tracking-tighter">
+            The Premium <br>Showroom
+        </p>
+    </div>
+</div>
             </div>
 
             <div class="w-full lg:w-1/2 space-y-6 sm:space-y-8 text-center lg:text-left">
