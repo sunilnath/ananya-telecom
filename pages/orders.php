@@ -8,7 +8,7 @@ require_once '../includes/db.php';
 
 // HELPER FUNCTION: To handle full URLs vs Local filenames for images safely
 if (!function_exists('resolveImageUrl')) {
-    function resolveImageUrl($path, $folder = 'products', $fallback = 'https://via.placeholder.com/200') {
+    function resolveImageUrl($path, $folder = '', $fallback = 'https://via.placeholder.com/200') {
         if (empty($path)) return $fallback;
         if (filter_var($path, FILTER_VALIDATE_URL)) {
             return $path;
@@ -172,7 +172,7 @@ include '../includes/nav.php';
                                     <div class="py-4 first:pt-0 last:pb-0 flex gap-4 sm:gap-6 items-center">
                                         <!-- BUG FIXED: Used resolveImageUrl for safety -->
                                         <div class="w-16 h-16 sm:w-20 sm:h-20 bg-slate-50 rounded-xl border border-slate-100 p-2 shrink-0 flex items-center justify-center">
-                                            <img src="<?= htmlspecialchars(resolveImageUrl($item['image_url'], 'products', 'https://via.placeholder.com/200')) ?>" class="max-w-full max-h-full object-contain mix-blend-multiply" alt="<?= htmlspecialchars($item['product_name']) ?>">
+                                            <img src="<?= htmlspecialchars(resolveImageUrl($item['image_url'], '', 'https://via.placeholder.com/200')) ?>" class="max-w-full max-h-full object-contain mix-blend-multiply" alt="<?= htmlspecialchars($item['product_name']) ?>">
                                         </div>
                                         <div class="flex-1 min-w-0">
                                             <a href="<?= SITE_LINK ?>/product/<?= htmlspecialchars($item['product_slug']) ?>" class="block font-black text-sm sm:text-base text-slate-900 truncate hover:text-blue-600 transition-colors">

@@ -14,7 +14,7 @@ require_once '../includes/db.php';
 
 // HELPER FUNCTION: Images aur Categories ke liye full URLs vs Local filenames handle karne ke liye
 if (!function_exists('resolveImageUrl')) {
-    function resolveImageUrl($path, $folder = 'products', $fallback = 'https://via.placeholder.com/800') {
+    function resolveImageUrl($path, $folder = '', $fallback = 'https://via.placeholder.com/800') {
         if (empty($path)) return $fallback;
         // Check karein ki URL pehle se full (http:// ya https://) toh nahi hai
         if (filter_var($path, FILTER_VALIDATE_URL)) {
@@ -381,7 +381,7 @@ include '../includes/nav.php';
                         <?php endif; ?>
                         
                         <!-- Using Universal resolveImageUrl -->
-                        <img src="<?= htmlspecialchars(resolveImageUrl($p['thumb'], 'products', 'https://via.placeholder.com/600x800')) ?>" 
+                        <img src="<?= htmlspecialchars(resolveImageUrl($p['thumb'], 'https://via.placeholder.com/600x800')) ?>" 
                              alt="<?= htmlspecialchars($p['name']) ?>" 
                              class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-out">
                     </div>

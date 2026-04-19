@@ -4,6 +4,7 @@ $host = "localhost";
 $user = "ananya";
 $pass = "ananya";
 $db   = "ananya";
+define('SITE_LINK', 'https://ananyatelecom.com');
 
 $conn = new mysqli($host, $user, $pass, $db);
 

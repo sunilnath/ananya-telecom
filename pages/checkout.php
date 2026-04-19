@@ -33,7 +33,7 @@ $total_amount = 0;
 
 // HELPER FUNCTION: To handle full URLs vs Local filenames for images & QR
 if (!function_exists('resolveImageUrl')) {
-    function resolveImageUrl($path, $folder = 'products', $fallback = 'https://via.placeholder.com/200') {
+    function resolveImageUrl($path, $folder = '', $fallback = 'https://via.placeholder.com/200') {
         if (empty($path)) return $fallback;
         if (filter_var($path, FILTER_VALIDATE_URL)) {
             return $path;
@@ -93,7 +93,7 @@ function get_validated_item($pdo, $product_id, $variant_str, $quantity) {
         'slug' => $product['slug'], 
         'name' => $product['name'],
         'brand' => $product['brand_name'] ?? 'Brand',
-        'thumb' => resolveImageUrl($product['thumb'], 'products'), 
+        'thumb' => resolveImageUrl($product['thumb'], ''), 
         'variant' => $validated_variant_str,
         'quantity' => $quantity,
         'unit_price' => $unit_price,

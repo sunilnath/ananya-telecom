@@ -7,7 +7,7 @@ require_once '../includes/db.php';
 
 // HELPER FUNCTION: To handle full URLs vs Local filenames for images safely
 if (!function_exists('resolveImageUrl')) {
-    function resolveImageUrl($path, $folder = 'products', $fallback = 'https://via.placeholder.com/400x500') {
+    function resolveImageUrl($path, $folder = '', $fallback = 'https://via.placeholder.com/400x500') {
         if (empty($path)) return $fallback;
         if (filter_var($path, FILTER_VALIDATE_URL)) {
             return $path;
@@ -200,7 +200,7 @@ if (!$is_ajax) {
                                     <?php endif; ?>
 
                                     <!-- BUG FIXED: Cleaned up inline PHP logic, replaced with robust resolveImageUrl helper -->
-                                    <img src="<?= htmlspecialchars(resolveImageUrl($p['thumb'], 'products', 'https://via.placeholder.com/400x500')) ?>" 
+                                    <img src="<?= htmlspecialchars(resolveImageUrl($p['thumb'], '', 'https://via.placeholder.com/400x500')) ?>" 
                                          alt="<?= htmlspecialchars($p['name']) ?>" 
                                          class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-out">
                                 </a>

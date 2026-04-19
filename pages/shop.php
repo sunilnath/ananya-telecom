@@ -385,7 +385,7 @@ include '../includes/nav.php';
                             // Thumbnail Logic: Pangasiwaan ang buong URL o filename
                             $thumb_path = $p['thumb'] ?? 'https://via.placeholder.com/400x500';
                             if ($thumb_path && !filter_var($thumb_path, FILTER_VALIDATE_URL)) {
-                                $thumb_path = "uploads/products/" . $thumb_path;
+                                $thumb_path = "uploads/" . $thumb_path;
                             }
                         ?>
                         <article class="bg-white rounded-[1.5rem] sm:rounded-[2rem] border border-slate-200 overflow-hidden group hover:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] hover:-translate-y-1 transition-all duration-500 flex flex-col relative">

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost
--- Generation Time: Apr 19, 2026 at 04:45 PM
+-- Generation Time: Apr 20, 2026 at 12:59 AM
 -- Server version: 8.0.35
 -- PHP Version: 8.3.27
 
@@ -358,6 +358,43 @@ INSERT INTO `home_settings` (`id`, `hero_badge`, `hero_title_1`, `hero_title_hig
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `media`
+--
+
+CREATE TABLE `media` (
+  `id` int NOT NULL,
+  `filename` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `alt_text` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `file_type` varchar(50) COLLATE utf8mb4_general_ci DEFAULT 'image/webp',
+  `file_size` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `folder_path` varchar(100) COLLATE utf8mb4_general_ci DEFAULT 'products',
+  `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `media`
+--
+
+INSERT INTO `media` (`id`, `filename`, `alt_text`, `file_type`, `file_size`, `folder_path`, `created_at`) VALUES
+(1, 'media-1776591582-148.webp', '', 'image/webp', '4.79 KB', 'others', '2026-04-19 09:39:42'),
+(2, 'media-1776592093-172.webp', 'test img', 'image/webp', '4.79 KB', 'test', '2026-04-19 09:48:13'),
+(3, 'file-1776593529-548.webp', 'test 22', 'image/webp', '4.79 KB', 'test2', '2026-04-19 10:12:09'),
+(4, 'file-1776595481-579.webp', '', 'image/webp', '4.79 KB', 'products', '2026-04-19 10:44:41'),
+(5, 'file-1776595723-498.webp', '', 'image/webp', '4.79 KB', 'test3', '2026-04-19 10:48:43'),
+(6, 'file-1776614958-259.webp', '', 'image/webp', '4.79 KB', 'ttttttttttttttt', '2026-04-19 16:09:18'),
+(7, 'file-1776615106-454.webp', '', 'image/webp', '4.79 KB', 'products', '2026-04-19 16:11:46'),
+(8, 'file-1776616408-200.webp', '', 'image/webp', '4.48 KB', 'products', '2026-04-19 16:33:28'),
+(9, 'file-1776616422-810.webp', '', 'image/webp', '25.2 KB', 'products', '2026-04-19 16:33:42'),
+(10, 'file-1776616439-105.webp', '', 'image/webp', '26.14 KB', 'products', '2026-04-19 16:33:59'),
+(11, 'file-1776616462-151.webp', '', 'image/webp', '70.13 KB', 'products', '2026-04-19 16:34:22'),
+(12, 'file-1776616469-852.webp', '', 'image/webp', '34.3 KB', 'products', '2026-04-19 16:34:29'),
+(13, 'file-1776616490-198.webp', '', 'image/webp', '4.79 KB', 'products', '2026-04-19 16:34:50'),
+(14, 'file-1776617141-759.webp', '', 'image/webp', '7.7 KB', 'products', '2026-04-19 16:45:41'),
+(15, 'file-1776617153-953.webp', '', 'image/webp', '4.9 KB', 'products', '2026-04-19 16:45:53');
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `mega_menu_links`
 --
 
@@ -544,7 +581,9 @@ CREATE TABLE `products` (
   `name` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `slug` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `short_description` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `long_description` longtext COLLATE utf8mb4_general_ci,
+  `highlights` json DEFAULT NULL,
+  `long_description` json DEFAULT NULL,
+  `features` json DEFAULT NULL,
   `regular_price` decimal(10,2) NOT NULL DEFAULT '0.00',
   `sale_price` decimal(10,2) DEFAULT NULL,
   `badge_text` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
@@ -560,11 +599,14 @@ CREATE TABLE `products` (
 -- Dumping data for table `products`
 --
 
-INSERT INTO `products` (`id`, `category_id`, `brand_id`, `name`, `slug`, `short_description`, `long_description`, `regular_price`, `sale_price`, `badge_text`, `badge_color`, `rating`, `reviews_count`, `is_featured`, `status`, `created_at`) VALUES
-(9, 14, 8, 'Samsung Galaxy S24 Snapdragon 5G (Onyx Black, 256 GB) (8 GB RAM)', 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram', 'Samsung Galaxy S24 5G (8GB/256GB):A compact, premium flagship powered by the Snapdragon 8 Gen 3, featuring a stunning 120Hz AMOLED display and a pro-grade 50MP AI camera.', '<div class=\\\"product-description\\\"><h2>Samsung Galaxy S24 5G – Compact Power, Uncompromised</h2><p>Elevate your mobile experience with the Samsung Galaxy S24 5G in stunning Amber Yellow. As the ultimate compact flagship, it fits perfectly in one hand while delivering the elite performance, advanced AI capabilities, and premium aesthetic of its larger siblings.</p><h3>Brilliant Dynamic AMOLED 2X Display</h3><p>Enjoy ultra-smooth visuals on the vibrant 15.64 cm (6.2-inch) Full HD+ screen. Featuring a 120Hz adaptive refresh rate, it ensures flawless scrolling, immersive gaming, and cinematic viewing, remaining perfectly clear even under direct sunlight.</p><h3>Elite Snapdragon 8 Gen 3 Performance</h3><p>Engineered for lightning-fast multitasking and high-end gaming, the exclusive Snapdragon Mobile Platform paired with 8GB of RAM handles everything effortlessly. Store all your high-resolution photos, 4K videos, and heavy applications with a massive 256GB of internal memory.</p><h3>Pro-Grade Camera System</h3><p>Capture crystal-clear details with a 50MP Main Sensor, and frame versatile shots using the 12MP Ultra-Wide and Telephoto lenses. Complete with a 12MP Front Camera for high-quality selfies, your memories have never looked sharper.</p><h3>Revolutionary Galaxy AI & Android 15</h3><p>Step into the future with intelligent Galaxy AI integration. Enjoy smarter photo editing, real-time translation, and an intuitive Android 15 user interface featuring the absolute latest security patches to keep your data safe.</p><h3>Durability & All-Day Battery</h3><p>Built to survive the elements with an IP68 water and dust resistance rating. Stay powered up with a smart 4000mAh battery optimized for up to 40 hours of talk time, supported by rapid USB-C fast charging so you are never tethered for long.</p><ul><li>6.2\\\" FHD+ Dynamic AMOLED 2X Display (120Hz Adaptive)</li><li>Snapdragon 8 Gen 3 Processor with 8GB RAM & 256GB Storage</li><li>50MP Triple Camera System & 12MP Front Camera</li><li>4000mAh Battery with USB-C Fast Charging</li><li>IP68 Water/Dust Resistance & Next-Gen Galaxy AI</li><li><b>Box Contents:</b> Handset, Type-C to Type-C Cable, SIM Eject Tool, Protective Case, Quick Start Guide, and Warranty Card</li></ul></div>', 79990.00, 48699.00, 'New Launch', 'bg-indigo-500', 4.5, 0, 1, 'active', '2026-03-24 12:00:11'),
-(10, 14, 9, 'I-Phone 18 Pro Max', 'iphone-18-pro-max', 'iPhone 18 Pro Max. Featuring a stunning edge-to-edge display, ultra-fast performance, and an advanced triple-camera system', '<div class=\\\"product-description\\\">\\r\\n  <h2>The Ultimate Android Flagship</h2>\\r\\n  <p>\\r\\n    Experience the perfect blend of performance, durability, and photography. Designed to elevate your everyday life, this device brings cutting-edge technology and seamless software right to your fingertips.\\r\\n  </p>\\r\\n\\r\\n  <h3>Pro-Grade Camera System</h3>\\r\\n  <p>\\r\\n    Capture your world in stunning clarity. Equipped with a 50MP Main Sensor for crystal-clear detail, and 12MP Ultra-Wide & Telephoto lenses for versatile photography, every shot is a masterpiece. Plus, the 12MP Front Camera ensures high-quality selfies and flawless video calls.\\r\\n  </p>\\r\\n\\r\\n  <h3>Battery & Fast Charging</h3>\\r\\n  <p>\\r\\n    Stay connected and productive all day. The highly optimized 4000mAh battery delivers up to 40 hours of talk time on a single charge. When you do need power, the included USB-C fast charging gets you back in action quickly.\\r\\n  </p>\\r\\n\\r\\n  <h3>Rugged Durability</h3>\\r\\n  <p>\\r\\n    Built to withstand the elements. Featuring an IP68 rating for water and dust resistance, this device is engineered to effortlessly survive accidental splashes and harsh environmental exposure, giving you complete peace of mind.\\r\\n  </p>\\r\\n\\r\\n  <h3>Latest Operating System</h3>\\r\\n  <p>\\r\\n    Enjoy a smarter, smoother, and more secure mobile experience. Shipping out of the box with Android 15, it offers a highly intuitive user interface along with the absolute latest security patches to keep your data safe.\\r\\n  </p>\\r\\n\\r\\n  <ul>\\r\\n    <li>50MP main sensor and 12MP ultra-wide/telephoto lenses</li>\\r\\n    <li>12MP high-resolution front camera</li>\\r\\n    <li>4000mAh battery with USB-C fast charging</li>\\r\\n    <li>IP68-rated water and dust resistance</li>\\r\\n    <li>Powered by the latest Android 15 OS</li>\\r\\n  </ul>\\r\\n</div>', 160000.00, 159999.00, 'New Launch', 'bg-teal-500', 4.5, 0, 1, 'active', '2026-03-25 10:52:56'),
-(11, 14, 13, 'realme', 'realme', '', '', 60000.00, 50000.00, '', 'bg-orange-500', 4.5, 0, 1, 'active', '2026-03-25 19:09:45'),
-(12, 14, 13, 'realme 16 5g ', 'realme-16-5g-', 'realme 16 5g 8/128', 'realme 16 5g camra 50mp front /50mp back /ip rating 69 pro/7000mah battery ', 41999.00, 31999.00, '', '', 4.5, 0, 1, 'active', '2026-04-06 12:41:31');
+INSERT INTO `products` (`id`, `category_id`, `brand_id`, `name`, `slug`, `short_description`, `highlights`, `long_description`, `features`, `regular_price`, `sale_price`, `badge_text`, `badge_color`, `rating`, `reviews_count`, `is_featured`, `status`, `created_at`) VALUES
+(9, 14, 8, 'Samsung Galaxy S24 Snapdragon 5G (Onyx Black, 256 GB) (8 GB RAM)', 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram', 'Samsung Galaxy S24 5G (8GB/256GB):A compact, premium flagship powered by the Snapdragon 8 Gen 3, featuring a stunning 120Hz AMOLED display and a pro-grade 50MP AI camera.', '[\"Galaxy AI\", \"Snapdragon 8 Gen 3\", \"200MP Camera\", \"Fastest Performance\"]', '[{\"type\": \"paragraph\", \"content\": \"Welcome to the era of mobile AI. With S24 Ultra in your hands, you can unleash whole new levels of creativity and productivity.\"}, {\"type\": \"heading\", \"content\": \"Epic Nightography\"}, {\"type\": \"paragraph\", \"content\": \"Capture night shots with more light and less noise. Galaxy AI makes every photo professional grade.\"}]', '[{\"image\": \"galaxy-ai.webp\", \"title\": \"Galaxy AI is Here\", \"description\": \"Search like never before, get real-time interpretation on a call, and summarize your notes.\"}]', 79990.00, 48699.00, 'New Launch', 'bg-indigo-500', 4.5, 0, 1, 'active', '2026-03-24 12:00:11'),
+(10, 14, 9, 'I-Phone 18 Pro Max', 'iphone-18-pro-max', 'iPhone 18 Pro Max. Featuring a stunning edge-to-edge display, ultra-fast performance, and an advanced triple-camera system', '[\"Titanium Design\", \"A18 Pro Chip\", \"48MP Main Camera\", \"ProMotion Display\"]', '[{\"type\": \"paragraph\", \"content\": \"Experience the pinnacle of smartphone technology with the iPhone 18 Pro Max. Built with aerospace-grade titanium, it is as durable as it is beautiful.\"}, {\"type\": \"heading\", \"content\": \"The Future of Mobile Photography\"}, {\"type\": \"paragraph\", \"content\": \"The advanced triple-camera system allows you to capture life with unprecedented detail, even in low-light environments.\"}]', '[{\"image\": \"a18-chip.webp\", \"title\": \"A18 Pro Chip\", \"description\": \"Unmatched speed and efficiency for high-end gaming and AI-driven tasks.\"}, {\"image\": \"https://ananyatelecom.com/uploads/products/iphone-18-pro-max-1774435976-0.webp\", \"title\": \"Super Retina XDR\", \"description\": \"The brightest and most advanced display ever on an iPhone.\"}]', 160000.00, 159999.00, 'New Launch', 'bg-teal-500', 4.5, 0, 1, 'active', '2026-03-25 10:52:56'),
+(11, 14, 13, 'realme', 'realme', '', NULL, '[]', NULL, 60000.00, 50000.00, '', 'bg-orange-500', 4.5, 0, 1, 'active', '2026-03-25 19:09:45'),
+(12, 14, 13, 'realme 16 5g ', 'realme-16-5g-', 'realme 16 5g 8/128', NULL, '[]', NULL, 41999.00, 31999.00, '', '', 4.5, 0, 1, 'active', '2026-04-06 12:41:31'),
+(13, 18, 9, 'test', 'test', 'This is new test  made by dev 01', '[\"120 HZ Display\", \"Cruved Display\", \"Titanium Design\", \"5600 mah\"]', '[{\"type\": \"heading\", \"content\": \"heading 01 \"}, {\"type\": \"paragraph\", \"content\": \"heading 01 text eriea\"}, {\"type\": \"heading\", \"content\": \"heading 2\"}, {\"type\": \"paragraph\", \"content\": \"this is heading 2 text eria\"}]', '[{\"image\": \"test3/file-1776595723-498.webp\", \"title\": \"1st feature \", \"description\": \"1 st feature description\"}, {\"image\": \"products/file-1776595481-579.webp\", \"title\": \"2nd feature\", \"description\": \"2nd feature descriotion\"}]', 150000.00, 100000.00, 'HOT', 'bg-rose-500', 4.5, 0, 1, 'active', '2026-04-19 11:16:48'),
+(16, 14, 9, 'I-Phone 18 Pro Max2', 'iphone-18-pro-max2', 'iPhone 18 Pro Max. Featuring a stunning edge-to-edge display, ultra-fast performance, and an advanced triple-camera system', '[\"Snapdragon 8 Gen 3\", \"200MP Camera\", \"Galaxy AI\", \"120 HZ Display\"]', '[{\"type\": \"heading\", \"content\": \"heading 01 \"}, {\"type\": \"paragraph\", \"content\": \"this is test listing\"}]', '[]', 150000.00, 110000.00, 'New Launch', 'bg-amber-500', 4.5, 0, 1, 'active', '2026-04-19 12:07:59'),
+(17, 14, 8, 'Samsung Galaxy S25 Ultra (512GB, Titanium Gray)', 'samsung-galaxy-s25-ultra-512gb-titanium-gray', 'Welcome to the era of Mobile AI.', '[\"Galaxy AI\", \"Titanium Frame\", \"200MP Camera\", \"S-Pen Included\", \"5000mAh Battery\"]', '[{\"type\": \"heading\", \"content\": \"A New Level of Creativity\"}, {\"type\": \"paragraph\", \"content\": \"Unleash new ways to create, connect and prosper with Galaxy AI. The Titanium frame ensures ultimate durability while keeping it lightweight.\"}, {\"type\": \"heading\", \"content\": \"Pro-Visual Engine\"}, {\"type\": \"paragraph\", \"content\": \"Capture the world in stunning detail with the industry-leading 200MP camera sensor and advanced low-light photography.\"}]', '[{\"image\": \"products/file-1776617141-759.webp\", \"title\": \"Circle to Search\", \"description\": \"Simply circle an object on your screen to get Google Search results instantly.\"}, {\"image\": \"products/file-1776617153-953.webp\", \"title\": \"Live Translate\", \"description\": \"Get real-time voice translation during your phone calls.\"}]', 159999.00, 139999.00, 'AI Powered', 'bg-indigo-600', 4.8, 1200, 1, 'active', '2026-04-19 16:45:59');
 
 -- --------------------------------------------------------
 
@@ -586,11 +628,19 @@ CREATE TABLE `product_images` (
 
 INSERT INTO `product_images` (`id`, `product_id`, `image_url`, `is_primary`, `sort_order`) VALUES
 (92, 11, 'https://encrypted-tbn1.gstatic.com/shopping?q=tbn:ANd9GcT_6lI_Wx57-Hz5xYw_rhB_rM1fHKZ--2WTEXou2vqpYcWkaIW6RcQOFG6UJL-1Ga3aap6u9H_V2_NIwx0sqngepwr08q4UwTLvIMspYVuG32YdPt08Z0VnWAkcqDFuv3AdgNA-b5rKCw&usqp=CAc', 1, 1),
-(95, 10, 'iphone-18-pro-max-1774435976-0.webp', 1, 1),
-(96, 10, 'iphone-18-pro-max-1774435976-1.webp', 0, 2),
-(99, 9, 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram-1774353611.webp', 0, 1),
-(100, 9, 'samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram-1774433330-1.webp', 1, 2),
-(101, 12, 'realme-16-5g--1775479291-0.webp', 1, 1);
+(99, 9, 'prodcuts/samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram-1774353611.webp', 0, 1),
+(100, 9, 'products/samsung-galaxy-s24-snapdragon-5g-onyx-black-256-gb-8-gb-ram-1774433330-1.webp', 1, 2),
+(101, 12, 'products/realme-16-5g--1775479291-0.webp', 1, 1),
+(104, 10, 'products/iphone-18-pro-max-1774435976-0.webp', 1, 0),
+(105, 10, 'products/iphone-18-pro-max-1774435976-1.webp', 0, 1),
+(121, 13, 'products/file-1776595723-498.webp', 0, 0),
+(122, 13, 'products/file-1776595481-579.webp', 1, 1),
+(123, 13, 'test2/file-1776593529-548.webp', 0, 2),
+(124, 16, 'others/media-1776591582-148.webp', 1, 0),
+(125, 17, 'products/file-1776616408-200.webp', 1, 0),
+(126, 17, 'products/file-1776616422-810.webp', 0, 1),
+(127, 17, 'products/file-1776616462-151.webp', 0, 2),
+(128, 17, 'products/file-1776616469-852.webp', 0, 3);
 
 -- --------------------------------------------------------
 
@@ -601,6 +651,7 @@ INSERT INTO `product_images` (`id`, `product_id`, `image_url`, `is_primary`, `so
 CREATE TABLE `product_specifications` (
   `id` int NOT NULL,
   `product_id` int NOT NULL,
+  `group_name` varchar(100) COLLATE utf8mb4_general_ci DEFAULT 'General Specifications',
   `spec_key` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
   `spec_value` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
   `sort_order` int DEFAULT '0'
@@ -610,15 +661,24 @@ CREATE TABLE `product_specifications` (
 -- Dumping data for table `product_specifications`
 --
 
-INSERT INTO `product_specifications` (`id`, `product_id`, `spec_key`, `spec_value`, `sort_order`) VALUES
-(182, 10, 'Ram ', '12GB', 1),
-(183, 10, 'Rom', '512GB', 2),
-(184, 10, 'Processor', 'Bionic 90', 3),
-(189, 9, 'Ram', '8 Gb', 1),
-(190, 9, 'Rom', '256 Gb', 2),
-(191, 9, 'CPU Model', 'Snapdragon 8 Gen3', 3),
-(192, 9, 'CPU Speed', '3.39 GHz', 4),
-(193, 12, '8 ram', '128 gb', 1);
+INSERT INTO `product_specifications` (`id`, `product_id`, `group_name`, `spec_key`, `spec_value`, `sort_order`) VALUES
+(189, 9, 'Storage', 'Ram', '8 Gb', 1),
+(190, 9, 'Storage', 'Rom', '256 Gb', 2),
+(191, 9, 'Core', 'CPU Model', 'Snapdragon 8 Gen3', 3),
+(192, 9, 'Core', 'CPU Speed', '3.39 GHz', 4),
+(193, 12, 'General Specifications', '8 ram', '128 gb', 1),
+(197, 10, 'Storage', 'Ram ', '12GB', 1),
+(198, 10, 'Storage', 'Rom', '512GB', 2),
+(199, 10, 'Core', 'Processor', 'Bionic 90', 3),
+(215, 13, 'Battery', 'Capecity', '5600mah', 0),
+(216, 13, 'Battery', 'Time', 'Upto 18 Hours', 1),
+(217, 13, 'Proccecr', 'Name', 'Snap dragon  s lite', 2),
+(218, 16, 'General Specifications', 'Ram', '12GB', 0),
+(219, 16, 'General Specifications', 'Rom', '256GB', 1),
+(220, 17, 'Display', 'Size', '6.8 inch Dynamic AMOLED 2X', 0),
+(221, 17, 'Display', 'Refresh Rate', '120Hz Adaptive', 1),
+(222, 17, 'Camera', 'Rear', '200MP + 50MP + 12MP + 10MP', 2),
+(223, 17, 'Processor', 'Chipset', 'Snapdragon 8 Gen 4', 3);
 
 -- --------------------------------------------------------
 
@@ -641,14 +701,25 @@ CREATE TABLE `product_variants` (
 
 INSERT INTO `product_variants` (`id`, `product_id`, `variant_type`, `variant_name`, `variant_value`, `price_adjustment`) VALUES
 (167, 11, 'color', 'black', '', 0.00),
-(172, 10, 'color', 'Bhagva', '#f5b67a', 0.00),
-(173, 10, 'color', 'Black', '#000000', 0.00),
-(174, 10, 'storage', '512GB/12GB', '512GB/12GB', 0.00),
-(175, 10, 'storage', '1TB/24GB', '1TB/24GB', 5000.00),
 (180, 9, 'color', 'Onyx Black', '#000000', 0.00),
 (181, 9, 'color', 'Amber Yellow', '#c2a800', 0.00),
 (182, 9, 'storage', '256GB/8GB', '256GB/8GB', 0.00),
-(183, 9, 'storage', '512GB/12GB', '512GB/12GB', 5000.00);
+(183, 9, 'storage', '512GB/12GB', '512GB/12GB', 5000.00),
+(188, 10, 'color', 'Bhagva', '#f5b67a', 0.00),
+(189, 10, 'color', 'Black', '#000000', 0.00),
+(190, 10, 'storage', '512GB/12GB', '512GB/12GB', 0.00),
+(191, 10, 'storage', '1TB/24GB', '1TB/24GB', 5000.00),
+(207, 13, 'color', 'Blue', '#0400ff', 5000.00),
+(208, 13, 'storage', '128 GB', '128 GB', 5000.00),
+(209, 13, 'ram', '8 GB ', '8 GB', 5000.00),
+(210, 16, 'storage', '1TB/24GB', '1TB/24GB', 5000.00),
+(211, 16, 'color', 'black', '#000000', 4999.99),
+(212, 17, 'storage', '512 GB｜12 GB', '512 GB｜12 GB', 0.00),
+(213, 17, 'storage', '1 TB｜16 GB', '1 TB｜16 GB', 25000.00),
+(214, 17, 'color', 'Pink Gold', '#ff00ea', 0.00),
+(215, 17, 'color', 'Black', '#000000', 0.00),
+(216, 17, 'color', 'White', '#ffffff', 0.00),
+(217, 17, 'color', 'Sky Blue', '#adc2ff', 0.00);
 
 -- --------------------------------------------------------
 
@@ -865,6 +936,12 @@ ALTER TABLE `home_settings`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indexes for table `media`
+--
+ALTER TABLE `media`
+  ADD PRIMARY KEY (`id`);
+
+--
 -- Indexes for table `mega_menu_links`
 --
 ALTER TABLE `mega_menu_links`
@@ -1050,6 +1127,12 @@ ALTER TABLE `home_settings`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
+-- AUTO_INCREMENT for table `media`
+--
+ALTER TABLE `media`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+
+--
 -- AUTO_INCREMENT for table `mega_menu_links`
 --
 ALTER TABLE `mega_menu_links`
@@ -1095,25 +1178,25 @@ ALTER TABLE `privacy_policy`
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=19;
 
 --
 -- AUTO_INCREMENT for table `product_images`
 --
 ALTER TABLE `product_images`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=102;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=129;
 
 --
 -- AUTO_INCREMENT for table `product_specifications`
 --
 ALTER TABLE `product_specifications`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=194;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=224;
 
 --
 -- AUTO_INCREMENT for table `product_variants`
 --
 ALTER TABLE `product_variants`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=184;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=218;
 
 --
 -- AUTO_INCREMENT for table `social_links`

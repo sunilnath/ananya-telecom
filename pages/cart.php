@@ -7,7 +7,7 @@ require_once '../includes/db.php';
 
 // HELPER FUNCTION: To handle full URLs vs Local filenames for images
 if (!function_exists('resolveImageUrl')) {
-    function resolveImageUrl($path, $folder = 'products', $fallback = 'https://via.placeholder.com/200') {
+    function resolveImageUrl($path, $folder = '', $fallback = 'https://via.placeholder.com/200') {
         if (empty($path)) return $fallback;
         // Check if it's already a full URL (http:// or https://)
         if (filter_var($path, FILTER_VALIDATE_URL)) {
@@ -207,7 +207,7 @@ if (!empty($_SESSION['cart'])) {
                 'product_id' => $product['id'],
                 'name' => $product['name'],
                 'slug' => $product['slug'],
-                'thumb' => resolveImageUrl($product['thumb'], 'products'), 
+                'thumb' => resolveImageUrl($product['thumb'], ''), 
                 'variant' => $validated_variant_str,
                 'quantity' => $item['quantity'],
                 'unit_price' => $item_price,
