@@ -3,9 +3,9 @@
 
 // Apne database details yahan update karein
 $host = 'localhost';
-$dbname = 'ananya_telecom';
-$username = 'root';
-$password = '';
+$dbname = 'ananya';
+$username = 'ananya';
+$password = 'ananya';
 
 try {
     // PDO connection banate hain

@@ -1,9 +1,9 @@
 <?php // File Path: includes/config.php ?>
 <?php
 $host = "localhost";
-$user = "root";
-$pass = "";
-$db   = "ananya_telecom";
+$user = "ananya";
+$pass = "ananya";
+$db   = "ananya";
 
 $conn = new mysqli($host, $user, $pass, $db);
 

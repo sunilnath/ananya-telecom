@@ -5,6 +5,17 @@ session_start();
 require_once '../includes/config.php';
 require_once '../includes/db.php';
 
+// HELPER FUNCTION: To handle full URLs vs Local filenames for images safely
+if (!function_exists('resolveImageUrl')) {
+    function resolveImageUrl($path, $folder = 'products', $fallback = 'https://via.placeholder.com/400x500') {
+        if (empty($path)) return $fallback;
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            return $path;
+        }
+        return rtrim(SITE_LINK, '/') . '/uploads/' . $folder . '/' . ltrim($path, '/');
+    }
+}
+
 $q = isset($_GET['q']) ? trim($_GET['q']) : '';
 $is_ajax = isset($_GET['ajax']) && $_GET['ajax'] == '1';
 
@@ -42,6 +53,16 @@ if (!$is_ajax) {
     } catch (PDOException $e) {
         $quick_cats = [];
     }
+
+    // ==========================================
+    // 🚀 DYNAMIC SEO: NOINDEX FOR SEARCH PAGES
+    // ==========================================
+    $seo = [
+        'title'       => !empty($q) ? 'Search Results for "' . htmlspecialchars($q) . '" | Ananya Telecom' : 'Search | Ananya Telecom',
+        'description' => 'Search our premium mobile phones, smartwatches, earbuds, and accessories catalog.',
+        'robots'      => 'noindex, nofollow', // ❌ PREVENTS SEARCH ENGINES FROM INDEXING DYNAMIC SEARCH QUERIES
+        'url'         => SITE_LINK . '/search' . (!empty($q) ? '?q=' . urlencode($q) : '')
+    ];
 
     include '../includes/header.php';
     include '../includes/nav.php';
@@ -92,7 +113,10 @@ if (!$is_ajax) {
         <!-- Interactive Search Header -->
         <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-16">
             <h1 class="text-4xl sm:text-5xl font-black text-slate-900 tracking-tighter mb-4 flex items-center justify-center gap-3">
-                <span class="inline-block animate-float">🔍</span> Find Magic!
+                <span class="inline-block animate-float text-blue-600">
+                    <svg class="w-10 h-10 sm:w-12 sm:h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </span>
+                Find Magic!
             </h1>
             <p class="text-slate-500 font-medium text-sm sm:text-base mb-8">Search for the latest smartphones, accessories, and tech goodies.</p>
             
@@ -134,7 +158,9 @@ if (!$is_ajax) {
             <?php if (!$search_performed): ?>
                 <!-- INITIAL EMPTY STATE -->
                 <div class="flex flex-col items-center justify-center py-16 sm:py-24 opacity-80 fade-in">
-                    <div class="text-7xl sm:text-8xl mb-6 animate-float-delayed">✨🚀</div>
+                    <div class="mb-6 animate-float-delayed text-blue-400">
+                        <svg class="w-24 h-24 sm:w-32 sm:h-32" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                    </div>
                     <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2 tracking-tight">Ready to explore?</h2>
                     <p class="text-sm sm:text-base font-medium text-slate-500 max-w-sm text-center">Type something in the search bar above to see the magic happen!</p>
                 </div>
@@ -142,7 +168,9 @@ if (!$is_ajax) {
             <?php elseif ($search_performed && empty($products)): ?>
                 <!-- NO RESULTS STATE (CUTE OOPS) -->
                 <div class="flex flex-col items-center justify-center py-16 sm:py-20 bg-white rounded-[3rem] border border-slate-100 shadow-sm text-center px-4 fade-in">
-                    <div class="text-6xl sm:text-8xl mb-6 animate-float">🙈</div>
+                    <div class="mb-6 animate-float text-slate-300">
+                        <svg class="w-24 h-24 sm:w-32 sm:h-32 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
                     <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-2 tracking-tight">Oopsie! No magic found.</h2>
                     <p class="text-sm sm:text-base font-medium text-slate-500 max-w-md mx-auto mb-8">We couldn't find any products matching "<span class="text-slate-900 font-black"><?= htmlspecialchars($q) ?></span>". Maybe try different keywords or check our categories?</p>
                     <a href="<?= SITE_LINK ?>/shop" class="bg-slate-100 text-slate-900 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-slate-200 transition-colors inline-flex items-center gap-2">
@@ -155,8 +183,9 @@ if (!$is_ajax) {
                 <!-- RESULTS FOUND STATE -->
                 <div class="fade-in">
                     <div class="flex items-center justify-between mb-8">
-                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">
-                            Yay! Found <span class="text-blue-600"><?= count($products) ?></span> items 🎉
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center">
+                            Yay! Found <span class="text-blue-600 mx-2"><?= count($products) ?></span> items
+                            <svg class="w-6 h-6 sm:w-8 sm:h-8 text-emerald-500 ml-1 animate-float-delayed" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                         </h2>
                     </div>
 
@@ -166,31 +195,19 @@ if (!$is_ajax) {
                             <div class="bg-white rounded-[1.5rem] sm:rounded-[2rem] border border-slate-200 overflow-hidden group hover:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] hover:-translate-y-1 transition-all duration-500 flex flex-col relative">
                                 
                                 <a href="<?= SITE_LINK ?>/product/<?= $p['slug'] ?>" class="relative aspect-square sm:aspect-[4/5] bg-slate-50/50 p-4 sm:p-6 flex items-center justify-center overflow-hidden border-b border-slate-100">
-                                    <?php if($p['badge_text']): ?>
-                                        <span class="absolute top-3 left-3 sm:top-4 sm:left-4 <?= $p['badge_color'] ?> text-white text-[7px] sm:text-[9px] font-black px-2 py-1 sm:px-2.5 sm:py-1 rounded sm:rounded-md uppercase tracking-widest z-10 shadow-sm"><?= $p['badge_text'] ?></span>
+                                    <?php if(!empty($p['badge_text'])): ?>
+                                        <span class="absolute top-3 left-3 sm:top-4 sm:left-4 <?= htmlspecialchars($p['badge_color']) ?> text-white text-[7px] sm:text-[9px] font-black px-2 py-1 sm:px-2.5 sm:py-1 rounded sm:rounded-md uppercase tracking-widest z-10 shadow-sm"><?= htmlspecialchars($p['badge_text']) ?></span>
                                     <?php endif; ?>
-<?php
-// Step 1: Image path ko securely set karte hain
-$prod_img_src = 'https://via.placeholder.com/400x500'; // Default fallback image
 
-if (!empty($p['thumb'])) {
-    // Agar image mein pehle se 'http' hai (jaise external link), toh direct use karein
-    if (strpos($p['thumb'], 'http') === 0) {
-        $prod_img_src = $p['thumb'];
-    } else {
-        // Warna local server ka path add karein
-        $prod_img_src = 'uploads/products/' . $p['thumb'];
-    }
-}
-?>
-
-<img src="<?= htmlspecialchars($prod_img_src) ?>" 
-     alt="<?= htmlspecialchars($p['name'] ?? 'Product') ?>" 
-     class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-out">                                </a>
+                                    <!-- BUG FIXED: Cleaned up inline PHP logic, replaced with robust resolveImageUrl helper -->
+                                    <img src="<?= htmlspecialchars(resolveImageUrl($p['thumb'], 'products', 'https://via.placeholder.com/400x500')) ?>" 
+                                         alt="<?= htmlspecialchars($p['name']) ?>" 
+                                         class="w-full h-full object-contain mix-blend-multiply group-hover:scale-110 transition-transform duration-700 ease-out">
+                                </a>
 
                                 <div class="p-4 sm:p-5 flex flex-col flex-1">
                                     <div class="flex items-center gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">
-                                        <span class="bg-emerald-50 text-emerald-600 text-[8px] sm:text-[10px] font-black px-1 sm:px-1.5 py-0.5 rounded sm:rounded-md flex items-center gap-0.5 sm:gap-1"><svg class="w-2 h-2 sm:w-3 sm:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg> <?= $p['rating'] ?></span>
+                                        <span class="bg-emerald-50 text-emerald-600 text-[8px] sm:text-[10px] font-black px-1 sm:px-1.5 py-0.5 rounded sm:rounded-md flex items-center gap-0.5 sm:gap-1"><svg class="w-2 h-2 sm:w-3 sm:h-3" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg> <?= number_format($p['rating'] ?? 0, 1) ?></span>
                                     </div>
                                     
                                     <h3 class="text-xs sm:text-base font-black text-slate-900 leading-tight mb-1 line-clamp-2">
@@ -201,8 +218,8 @@ if (!empty($p['thumb'])) {
                                         <div class="flex flex-col">
                                             <p class="text-[8px] sm:text-[10px] font-black uppercase tracking-widest text-slate-400 mb-0.5">Price</p>
                                             <div class="flex flex-wrap items-baseline gap-1 sm:gap-1.5">
-                                                <p class="text-sm sm:text-lg font-black text-blue-600">₹<?= number_format($p['sale_price'] ?? $p['regular_price']) ?></p>
-                                                <?php if($p['sale_price']): ?>
+                                                <p class="text-sm sm:text-lg font-black text-blue-600">₹<?= number_format($p['sale_price'] > 0 ? $p['sale_price'] : $p['regular_price']) ?></p>
+                                                <?php if($p['sale_price'] > 0): ?>
                                                     <p class="text-[8px] sm:text-[10px] text-slate-400 line-through font-bold hidden sm:block">₹<?= number_format($p['regular_price']) ?></p>
                                                 <?php endif; ?>
                                             </div>

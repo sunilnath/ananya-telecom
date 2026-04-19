@@ -255,5 +255,10 @@
             });
             <?php endif; ?>
         </script>
+        <?php if (isset($page_assets['js']) && is_array($page_assets['js'])): ?>
+    <?php foreach ($page_assets['js'] as $js_file): ?>
+        <script src="<?= SITE_LINK ?>/assets/js/<?= htmlspecialchars($js_file) ?>?v=<?= time() ?>"></script>
+    <?php endforeach; ?>
+<?php endif; ?>
     </body>
     </html>

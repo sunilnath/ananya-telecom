@@ -28,6 +28,86 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SERVER['HTTP_X_REQUESTED_WI
     exit;
 }
 
+// ==========================================
+// 🚀 DYNAMIC SEO & ADVANCED JSON-LD SETUP
+// ==========================================
+$seo = [
+    'title'       => 'Contact Us | Ananya Telecom - Mobile Shop in Khusrupur',
+    'description' => 'Reach out to Ananya Telecom in Khusrupur. Contact us for premium smartphones, accessories, and expert tech support. Visit our store today.',
+    'keywords'    => 'contact ananya telecom, mobile shop contact, khusrupur mobile store address, phone number ananya telecom, buy mobile khusrupur',
+    'image'       => SITE_LINK . '/assets/images/contact-og-banner.jpg',
+    'url'         => SITE_LINK . '/contact',
+    'type'        => 'website',
+    'canonical'   => SITE_LINK . '/contact',
+    'robots'      => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', // ✅ SEO BEAST MODE: INDEX ENABLED
+    'author'      => 'Ananya Telecom'
+];
+
+$json_ld = [
+    // 1. ContactPage Schema
+    [
+        "@context" => "https://schema.org",
+        "@type" => "ContactPage",
+        "name" => "Contact Ananya Telecom",
+        "description" => "Get in touch with Ananya Telecom for the best mobile phones and accessories in Khusrupur.",
+        "url" => SITE_LINK . "/contact"
+    ],
+    // 2. LocalBusiness / MobilePhoneStore Schema (SUPER POWERFUL FOR LOCAL SEO)
+    [
+        "@context" => "https://schema.org",
+        "@type" => "MobilePhoneStore",
+        "name" => "Ananya Telecom",
+        "image" => SITE_LINK . "/assets/images/store-front.jpg",
+        "@id" => SITE_LINK . "/contact",
+        "url" => SITE_LINK,
+        "telephone" => "+917779999458",
+        "priceRange" => "₹₹",
+        "address" => [
+            "@type" => "PostalAddress",
+            "streetAddress" => "Station Rd, Near Police Station",
+            "addressLocality" => "Khusrupur",
+            "addressRegion" => "Bihar",
+            "postalCode" => "803202",
+            "addressCountry" => "IN"
+        ],
+        "geo" => [
+            "@type" => "GeoCoordinates",
+            "latitude" => 25.4849237,
+            "longitude" => 85.3868378
+        ],
+        "openingHoursSpecification" => [
+            [
+                "@type" => "OpeningHoursSpecification",
+                "dayOfWeek" => [
+                    "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+                ],
+                "opens" => "09:00",
+                "closes" => "21:00"
+            ]
+        ]
+    ],
+    // 3. Breadcrumb Schema
+    [
+        "@context" => "https://schema.org",
+        "@type" => "BreadcrumbList",
+        "itemListElement" => [
+            [
+                "@type" => "ListItem",
+                "position" => 1,
+                "name" => "Home",
+                "item" => SITE_LINK . "/"
+            ],
+            [
+                "@type" => "ListItem",
+                "position" => 2,
+                "name" => "Contact",
+                "item" => SITE_LINK . "/contact"
+            ]
+        ]
+    ]
+];
+// ==========================================
+
 include '../includes/header.php';
 include '../includes/nav.php';
 

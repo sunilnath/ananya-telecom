@@ -28,6 +28,84 @@ try {
     $values = $stmtValues->fetchAll() ?: [];
 } catch (PDOException $e) { $values = []; }
 
+// ==========================================
+// 🚀 DYNAMIC SEO & ADVANCED JSON-LD SETUP
+// ==========================================
+$seo = [
+    'title'       => 'About Us - Ananya Telecom | Premium Tech Hub in Khusrupur',
+    'description' => 'Discover the story of Ananya Telecom, Khusrupur\'s most trusted mobile and accessories showroom. We provide genuine products, expert advice, and premium service.',
+    'keywords'    => 'about ananya telecom, premium mobile showroom, tech hub khusrupur, mobile shop bihar, trusted mobile retailer',
+    'image'       => SITE_LINK . '/assets/images/about-og-banner.jpg', // Placeholder for OG image
+    'url'         => SITE_LINK . '/about',
+    'type'        => 'website',
+    'canonical'   => SITE_LINK . '/about',
+    'robots'      => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    'author'      => 'Ananya Telecom'
+];
+
+// High-Quality Website: Multiple Schemas (Array of Schemas)
+$json_ld = [
+    // 1. About Page Schema
+    [
+        "@context" => "https://schema.org",
+        "@type" => "AboutPage",
+        "mainEntityOfPage" => [
+            "@type" => "WebPage",
+            "@id" => SITE_LINK . "/about"
+        ],
+        "name" => "About Ananya Telecom",
+        "description" => "Discover the story of Ananya Telecom, Khusrupur's most trusted mobile and accessories showroom. We provide genuine products, expert advice, and premium service.",
+        "url" => SITE_LINK . "/about",
+        "publisher" => [
+            "@type" => "Organization",
+            "name" => "Ananya Telecom",
+            "logo" => [
+                "@type" => "ImageObject",
+                "url" => SITE_LINK . "/assets/images/logo.png"
+            ]
+        ]
+    ],
+    // 2. Breadcrumb Schema (Crucial for High-Quality SEO Navigation)
+    [
+        "@context" => "https://schema.org",
+        "@type" => "BreadcrumbList",
+        "itemListElement" => [
+            [
+                "@type" => "ListItem",
+                "position" => 1,
+                "name" => "Home",
+                "item" => SITE_LINK . "/"
+            ],
+            [
+                "@type" => "ListItem",
+                "position" => 2,
+                "name" => "About Us",
+                "item" => SITE_LINK . "/about"
+            ]
+        ]
+    ],
+    // 3. Organization Schema (For Knowledge Graph and Trust)
+    [
+        "@context" => "https://schema.org",
+        "@type" => "Organization",
+        "name" => "Ananya Telecom",
+        "url" => SITE_LINK,
+        "logo" => SITE_LINK . "/assets/images/logo.png",
+        "contactPoint" => [
+            "@type" => "ContactPoint",
+            "telephone" => "+91-7779999458",
+            "contactType" => "customer service",
+            "areaServed" => "IN",
+            "availableLanguage" => ["en", "hi"]
+        ],
+        "sameAs" => [
+            "https://www.facebook.com/ananyatelecom", // Update with your actual links
+            "https://www.instagram.com/ananyatelecom"
+        ]
+    ]
+];
+// ==========================================
+
 include '../includes/header.php';
 include '../includes/nav.php';
 ?>
@@ -84,7 +162,7 @@ include '../includes/nav.php';
             <div class="w-full lg:w-1/2 relative group">
                 <div class="absolute -inset-4 sm:-inset-6 bg-slate-100 rounded-[2.5rem] sm:rounded-[3.5rem] transform -rotate-3 group-hover:rotate-0 transition-transform duration-500 ease-in-out -z-10"></div>
                 <div class="aspect-square sm:aspect-[4/3] rounded-[2rem] sm:rounded-[3rem] overflow-hidden relative shadow-2xl group">
-    
+   
     <?php if (!empty($about['story_image'])): ?>
         <img src="uploads/about/<?= htmlspecialchars($about['story_image']) ?>" 
              alt="Store Interior" 
@@ -116,8 +194,8 @@ include '../includes/nav.php';
                     </h2>
                 </div>
                 <div class="space-y-4 sm:space-y-6 text-slate-500 font-medium text-base sm:text-lg leading-relaxed">
-                    <p><?= nl2br(htmlspecialchars($about['story_p1'])) ?></p>
-                    <p><?= nl2br(htmlspecialchars($about['story_p2'])) ?></p>
+                    <p><?= nl2br(htmlspecialchars($about['story_p1'] ?? '')) ?></p>
+                    <p><?= nl2br(htmlspecialchars($about['story_p2'] ?? '')) ?></p>
                 </div>
                 <div class="pt-4 sm:pt-6">
                     <a href="<?= SITE_LINK ?>/contact" class="inline-flex items-center justify-center gap-3 sm:gap-4 bg-slate-950 text-white px-8 py-4 sm:px-10 sm:py-5 rounded-2xl sm:rounded-[1.5rem] font-black text-[10px] sm:text-xs uppercase tracking-[0.2em] hover:bg-blue-600 transition-all active:scale-95 shadow-2xl btn-shine">

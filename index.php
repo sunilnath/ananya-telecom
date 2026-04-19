@@ -4,6 +4,100 @@ session_start();
 require_once 'includes/config.php';
 require_once 'includes/db.php';
 
+$page_assets = [
+    'css' => ['home_t.css'], 
+    'js'  => []  
+];
+
+// ==========================================
+// 🚀 DYNAMIC SEO & ADVANCED JSON-LD SETUP
+// ==========================================
+$seo = [
+    'title'       => 'Ananya Telecom | Premium Mobile & Accessories Store',
+    'description' => 'Khusrupur\'s best mobile shop. Buy premium smartphones, covers, wireless earbuds, and accessories at the best prices.',
+    'keywords'    => 'mobile store, buy smartphone, iphone khusrupur, samsung covers, ananya telecom, mobile repair',
+    'image'       => SITE_LINK . '/assets/images/home-og-banner.jpg', // Make sure this image exists
+    'url'         => SITE_LINK . '/',
+    'type'        => 'website',
+    'canonical'   => SITE_LINK . '/',
+    'robots'      => 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
+    'author'      => 'Ananya Telecom'
+];
+
+// High-Quality Website: Multiple Schemas (Array of Schemas)
+$json_ld = [
+    // 1. Local Business / MobilePhoneStore Schema
+    [
+        "@context" => "https://schema.org",
+        "@type" => "MobilePhoneStore",
+        "name" => "Ananya Telecom",
+        "image" => SITE_LINK . "/assets/images/store-front.jpg",
+        "@id" => SITE_LINK,
+        "url" => SITE_LINK,
+        "telephone" => "+917779999458",
+        "address" => [
+            "@type" => "PostalAddress",
+            "streetAddress" => "Station Rd",
+            "addressLocality" => "Khusrupur",
+            "addressRegion" => "Bihar",
+            "postalCode" => "803202",
+            "addressCountry" => "IN"
+        ],
+        "geo" => [
+            "@type" => "GeoCoordinates",
+            "latitude" => 25.4849237,
+            "longitude" => 85.3868378
+        ],
+        "priceRange" => "₹₹"
+    ],
+    // 2. WebSite Schema (For Sitelinks Search Box in Google)
+    [
+        "@context" => "https://schema.org",
+        "@type" => "WebSite",
+        "name" => "Ananya Telecom",
+        "url" => SITE_LINK,
+        "potentialAction" => [
+            "@type" => "SearchAction",
+            "target" => SITE_LINK . "/search?q={search_term_string}",
+            "query-input" => "required name=search_term_string"
+        ]
+    ],
+    // 3. Organization Schema (Knowledge Graph & Social Links)
+    [
+        "@context" => "https://schema.org",
+        "@type" => "Organization",
+        "name" => "Ananya Telecom",
+        "url" => SITE_LINK,
+        "logo" => SITE_LINK . "/assets/images/logo.png",
+        "contactPoint" => [
+            "@type" => "ContactPoint",
+            "telephone" => "+91-7779999458",
+            "contactType" => "customer service",
+            "areaServed" => "IN",
+            "availableLanguage" => ["en", "hi"]
+        ],
+        "sameAs" => [
+            "https://www.facebook.com/ananyatelecom",
+            "https://www.instagram.com/ananyatelecom"
+        ]
+    ],
+    // 4. Breadcrumb Schema (Home Level)
+    [
+        "@context" => "https://schema.org",
+        "@type" => "BreadcrumbList",
+        "itemListElement" => [
+            [
+                "@type" => "ListItem",
+                "position" => 1,
+                "name" => "Home",
+                "item" => SITE_LINK . "/"
+            ]
+        ]
+    ]
+];
+// ==========================================
+
+// Ab header include karenge to usko ye arrays upar mil jayenge
 include 'includes/header.php';
 include 'includes/nav.php';
 
@@ -129,10 +223,10 @@ $display_phone = $settings['contact_phone'] ?? '+91 77799 99458';
                 <div class="relative w-full max-w-[320px] sm:max-w-[450px]">
                     <div class="animate-float relative z-10">
                         <div class="rounded-[3rem] sm:rounded-[4rem] overflow-hidden border-[10px] border-white/5 shadow-2xl backdrop-blur-3xl p-1">
-    
-    <img src="<?= !empty($home_data['hero_image']) ? 'uploads/home/' . htmlspecialchars($home_data['hero_image']) : 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&q=80&w=800' ?>" 
-         alt="Hero" 
-         class="w-full rounded-[2.5rem] sm:rounded-[3.5rem] object-contain aspect-[4/5] bg-slate-900/40">
+   
+   <img src="<?= !empty($home_data['hero_image']) ? (strpos($home_data['hero_image'], 'http') === 0 ? htmlspecialchars($home_data['hero_image']) : SITE_LINK . '/uploads/home/' . htmlspecialchars($home_data['hero_image'])) : 'https://images.unsplash.com/photo-1616348436168-de43ad0db179?auto=format&fit=crop&q=80&w=800' ?>" 
+     alt="Hero" 
+     class="w-full rounded-[2.5rem] sm:rounded-[3.5rem] object-contain aspect-[4/5] bg-slate-900/40">
          
 </div>
                     </div>
@@ -178,7 +272,9 @@ $display_phone = $settings['contact_phone'] ?? '+91 77799 99458';
                 <div class="product-card bg-white p-5 sm:p-7 rounded-[2.5rem] border border-slate-100 flex flex-col reveal" style="transition-delay: <?= $idx * 100 ?>ms;">
                     <a href="<?= SITE_LINK ?>/product/<?= $product['slug'] ?>" class="block">
                         <div class="relative aspect-square rounded-[2rem] overflow-hidden bg-slate-50 mb-6 flex items-center justify-center p-6">
-                            <img src="uploads/products/<?= htmlspecialchars($product['thumb_image'] ?? 'https://via.placeholder.com/400x500') ?>" alt="Product" class="object-contain w-full h-full group-hover:scale-110 transition-all duration-1000 mix-blend-multiply">
+                            <img src="<?= !empty($product['thumb_image']) ? (strpos($product['thumb_image'], 'http') === 0 ? htmlspecialchars($product['thumb_image']) : SITE_LINK . '/uploads/products/' . htmlspecialchars($product['thumb_image'])) : 'https://via.placeholder.com/400x500' ?>" 
+     alt="Product" 
+     class="object-contain w-full h-full group-hover:scale-110 transition-all duration-1000 mix-blend-multiply">
                             <?php if(!empty($product['badge_text'])): ?>
                                 <span class="absolute top-4 left-4 <?= htmlspecialchars($product['badge_color']) ?> text-white text-[8px] font-black px-3 py-1.5 rounded-lg uppercase tracking-widest"><?= htmlspecialchars($product['badge_text']) ?></span>
                             <?php endif; ?>

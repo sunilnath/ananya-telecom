@@ -173,6 +173,16 @@ try {
     $addresses = $stmtAddr->fetchAll();
 } catch (PDOException $e) { die("Data fetch error."); }
 
+// ==========================================
+// 🚀 DYNAMIC SEO: NOINDEX FOR DASHBOARD
+// ==========================================
+$seo = [
+    'title'       => 'My Dashboard | Ananya Telecom',
+    'description' => 'Manage your profile, addresses, and orders securely at Ananya Telecom.',
+    'robots'      => 'noindex, nofollow', // ❌ PREVENTS GOOGLE FROM INDEXING PRIVATE PAGE
+    'url'         => SITE_LINK . '/dashboard'
+];
+
 include '../includes/header.php';
 include '../includes/nav.php';
 ?>
@@ -280,7 +290,7 @@ include '../includes/nav.php';
 </div>
 
 <!-- MODAL: PROFILE IMAGE (WITH DRAG & DROP PREVIEW) -->
-<div id="image-modal" class="fixed inset-0 z-[200] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+<div id="image-modal" class="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
     <div class="bg-white w-full max-w-md rounded-[2rem] shadow-2xl transform scale-95 transition-transform duration-300 relative p-8">
         <h3 class="text-xl font-black text-slate-900 tracking-tighter mb-6 text-center">Update Profile Photo</h3>
         <form method="POST" enctype="multipart/form-data" class="space-y-6">
@@ -303,7 +313,7 @@ include '../includes/nav.php';
 </div>
 
 <!-- MODAL: EDIT PROFILE -->
-<div id="profile-modal" class="fixed inset-0 z-[200] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+<div id="profile-modal" class="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
     <div class="bg-white w-full max-w-lg rounded-[2rem] p-8 shadow-2xl transform scale-95 transition-transform duration-300">
         <h3 class="text-xl font-black text-slate-900 tracking-tighter mb-6">Edit Profile</h3>
         <form method="POST" class="space-y-5">
@@ -323,7 +333,7 @@ include '../includes/nav.php';
 </div>
 
 <!-- MODAL: ADDRESS -->
-<div id="address-modal" class="fixed inset-0 z-[200] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+<div id="address-modal" class="fixed inset-0 z-[9999] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
     <div class="bg-white w-full max-w-3xl rounded-[2rem] shadow-2xl transform scale-95 transition-transform duration-300 overflow-y-auto max-h-[90vh]">
         <div class="p-8 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white/90 backdrop-blur-md">
             <h3 id="modal-title" class="text-xl font-black text-slate-900 tracking-tighter">Add Address</h3>
