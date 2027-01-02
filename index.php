@@ -290,7 +290,7 @@ $display_phone = $settings['contact_phone'] ?? '+91 77799 99458';
                             </div>
                         </div>
                     </a>
-                    <a href="<?= SITE_LINK ?>/product/<?= $product['slug'] ?>" class="mt-auto w-full bg-slate-950 text-white py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest hover:bg-blue-600 transition-all active:scale-95">View Details</a>
+                    <a href="<?= SITE_LINK ?>/product/<?= $product['slug'] ?>" class="mt-auto w-full bg-blue-600 text-white py-4 rounded-2xl flex items-center justify-center gap-2 font-black text-[10px] uppercase tracking-widest hover:bg-slate-950 transition-all active:scale-95"> View Details </a>
                 </div>
             <?php endforeach; ?>
         </div>
